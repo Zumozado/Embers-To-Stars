@@ -1,0 +1,27 @@
+{
+	"_comment": "Logical asset -> file, relative to res://art/ or to a pack folder. {id} is replaced by the asset's id. Add an entry under override to point one id at another file, e.g. \"event:mammoth\": \"ai/events/mammoth_v2.png\".",
+	"paths": {
+		"terrain": "terrain/{id}.png",
+		"sprite": "sprites/{id}.png",
+		"sprite_sizes": "sprites/manifest.json",
+		"leader": "ai/leaders/{id}.png",
+		"event": "ai/events/{id}.png",
+		"wonder": "ai/wonders/{id}.png",
+		"unit": "units/{id}.png",
+		"unit_meta": "units/{id}.json",
+		"animal": "animals/{id}.png",
+		"structure": "structures/{id}.png",
+		"icon": "icons/{id}.png",
+		"resource": "icons/resources/{id}.png",
+		"title_background": "brand/title.png",
+		"logo": "brand/logo.png",
+		"font_title": "fonts/cinzel/Cinzel-Bold.ttf",
+		"font_body": "fonts/alegreya/Alegreya-Regular.ttf",
+		"font_body_bold": "fonts/alegreya/Alegreya-Bold.ttf",
+		"font_body_italic": "fonts/alegreya/Alegreya-Italic.ttf",
+		"font_body_bold_italic": "fonts/alegreya/Alegreya-BoldItalic.ttf",
+		"sound": "sound/{id}.ogg",
+		"music": "music/{id}.ogg"
+	},
+	"override": {}
+}

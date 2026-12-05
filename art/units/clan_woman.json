@@ -1,0 +1,35 @@
+{
+ "directions": [
+  "E",
+  "SE",
+  "SW",
+  "W",
+  "NW",
+  "NE"
+ ],
+ "anims": {
+  "idle": {
+   "frames": 12,
+   "fps": 2.0,
+   "loop": true,
+   "frame": 128,
+   "world": 2.6,
+   "anchor": [
+    0.5,
+    0.6854
+   ]
+  },
+  "walk": {
+   "frames": 12,
+   "fps": 11.61,
+   "loop": true,
+   "frame": 128,
+   "world": 2.6,
+   "anchor": [
+    0.5,
+    0.6854
+   ]
+  }
+ },
+ "portrait": "clan_woman_portrait"
+}

@@ -1,0 +1,47 @@
+{
+ "frame": 197,
+ "world": 4.0,
+ "directions": [
+  "E",
+  "SE",
+  "SW",
+  "W",
+  "NW",
+  "NE"
+ ],
+ "anims": {
+  "idle": {
+   "frames": 12,
+   "fps": 4.0,
+   "loop": true,
+   "frame": 197,
+   "world": 4.0,
+   "anchor": [
+    0.5,
+    0.6221
+   ]
+  },
+  "walk": {
+   "frames": 12,
+   "fps": 11.08,
+   "loop": true,
+   "frame": 197,
+   "world": 4.0,
+   "anchor": [
+    0.5,
+    0.6221
+   ]
+  },
+  "death": {
+   "frames": 12,
+   "fps": 7.58,
+   "loop": false,
+   "frame": 197,
+   "world": 4.0,
+   "anchor": [
+    0.5,
+    0.6221
+   ]
+  }
+ }
+}

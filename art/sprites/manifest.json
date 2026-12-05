@@ -1,0 +1,41 @@
+{
+ "conifer0": {
+  "size": 32.0
+ },
+ "conifer1": {
+  "size": 32.0
+ },
+ "conifer2": {
+  "size": 32.0
+ },
+ "leafy0": {
+  "size": 32.0
+ },
+ "leafy1": {
+  "size": 32.0
+ },
+ "leafy2": {
+  "size": 32.0
+ },
+ "mound0": {
+  "size": 44.0
+ },
+ "mound1": {
+  "size": 44.0
+ },
+ "mound2": {
+  "size": 44.0
+ },
+ "mountain0": {
+  "size": 68.0
+ },
+ "mountain1": {
+  "size": 68.0
+ },
+ "rocks0": {
+  "size": 16.0
+ },
+ "rocks1": {
+  "size": 16.0
+ }
+}
