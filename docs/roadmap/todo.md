@@ -79,4 +79,4 @@ What is left to do, in rough priority order. What has already been built is in `
 - A fixed balance script (growth, when villages are founded) run after every change. Save-file version numbers skipped for now (no save files exist, decided 29 Nov).
 - Code: move functions that ended up in the wrong file after the split and reduce the declarations in `main_state.gd` (when needed).
 - The cheat console doesn't disable achievements — should it, or should cheats need to be switched on in the settings?
-- Collaboration with a friend: private GitHub repo, .gitignore and Git LFS.
+- Collaboration with a friend: private GitHub repo **done 5 Dec** (github.com/Zumozado/Embers-To-Stars, .gitignore, CLAUDE.md, docs/). Git LFS not used (uploads were blocked from the cloud session); migrate later if the repo grows. Still to export into docs/: art/*, government/*, units/*, marketing/*.

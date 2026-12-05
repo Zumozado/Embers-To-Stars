@@ -3,6 +3,7 @@
 What has been built in the game, newest first. Rules are described in the game's `README.md`; design in the mechanic documents.
 
 ## 5 Dec 2026
+- **GitHub:** the project is in the private repo Zumozado/Embers-To-Stars with `.gitignore`, `CLAUDE.md` (standing wishes, code layout, testing) and the design docs under `docs/`.
 - **Camps run out of food:** land regrowth lowered (game 2 %, plants 4.5 % of the maximum a turn, ×1.3 by a river; was 4 % / 6 %, ×1.5). A good camp of about 10 people now runs short after roughly 10–25 turns, 5 people can mostly stay; poor land much faster. Before, good land never ran out.
 - **Bigger difference between game and plants per terrain:** grassland 1.5 / 6.5, plains 6 / 1.2, forest 4 / 4, hills 2.5 / 1.5, tundra 4.5 / 0.4, desert 0.8 / 0.5. Game feeds more but comes back slowly, plants feed less but steadier (not in winter).
 - **Rivals** leave worn-out land to find fresh land before settling. Rivals found around turns 51–70 in headless runs.
