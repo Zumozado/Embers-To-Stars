@@ -1,0 +1,17 @@
+# Godot cache and builds
+.godot/
+*.tmp
+/build/
+/export/
+
+# old manual backups (Git keeps history now)
+.bak_*/
+source/backup_*/
+_upload_tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.blend1
+*.blend2
