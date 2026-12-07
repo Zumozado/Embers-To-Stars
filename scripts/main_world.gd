@@ -502,8 +502,6 @@ func _step_cost(b: Band, from: Vector2i, to: Vector2i) -> int:
 		c = 1  # Riverfolk 3: rivers and shores are their roads
 	if terrain in ["forest", "tundra"] and b.tribe.civ == "norse":
 		c = maxi(1, c - 1)
-	if _season() == 3 and terrain in ["tundra", "hills"]:
-		c += 1
 	if river_edges.has(_ekey(from, to)):
 		var rc := RIVER_CROSSING
 		if b.tribe.knows("foraging") or b.tribe.lv("riverfolk") >= 2:

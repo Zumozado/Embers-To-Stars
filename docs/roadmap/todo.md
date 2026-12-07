@@ -10,6 +10,9 @@ What is left to do, in rough priority order. What has already been built is in `
 5. **Design the village:** yields, buildings (incl. the fixed camp structures moved here), new villages, Public Works, indirect steering of learning before Writing.
 6. **Build the village**, then Overseer, Council of Elders, Writing and the science minister, the other ministers.
 
+## Decided 7 Dec: no seasons (built)
+- Seasons removed; food uses the yearly average. Good and bad years could come back later as events.
+
 ## Decided 7 Dec: one kind of food (built)
 - Food is one category on the land; the camp gathers, Hunters bring game; kind of food only matters for heritage. Open: fish and water hexes as a food source for camps (talked about 5 Dec).
 
@@ -52,7 +55,7 @@ What is left to do, in rough priority order. What has already been built is in `
 - Boats (decided 26 Nov, as in Civ): early boats stay on coast and lakes; only later boats cross deep water. Water depth already exists on the map.
 
 ## Nomad phase — remaining
-- **Map and resources:** resource effects for the village ("city" values) only used in phase 2; herds that migrate with the seasons; early vs late founding (a clear head start for founding early); balance after playtesting (how much resources matter, are 3 turns enough).
+- **Map and resources:** resource effects for the village ("city" values) only used in phase 2; herds that wander over time; early vs late founding (a clear head start for founding early); balance after playtesting (how much resources matter, are 3 turns enough).
 - **Knowledge:** balance of land points after playtesting; Tally Marks thin, Mud-brick and Copper Working still one source each.
 - **Mid-phase lacks decisions** (turns ~10–25). Since 3 Dec: chasing the lagging Paleolithic technology, locking hexes in the land view, outposts. Ideas: more goals on the map (exploration, quarries, sacred sites), more place-bound events, clan decisions. Evaluate after playtesting.
 - **End screen is too thin:** has heritage, free technologies, fresh water, village lands and knowledge, but lacks score, history and how the rivals did. It should become the gate to phase 2.

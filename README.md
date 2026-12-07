@@ -156,8 +156,8 @@ Later wonders (Tower of Jericho, Çatalhöyük, Carnac, Newgrange, Stonehenge) a
 
 **Cost rises along the tree:** a technology costs 100 in the Paleolithic and Neolithic, 250 in the Bronze Age, 500 in the Iron Age, then about ×1.8 per age (`TECH_AGE_COST`). From the Neolithic each technology you already know in the same branch makes the next one **+10 %** dearer, and a people you have met who already knows it makes it **−20 %** cheaper. The meter always shows %, the tooltip the cost; learning by doing gives roughly fixed points, so later ages need research to keep pace.
 
-## Seasons
-Every turn moves one season: **Spring** (food regrows 20 % faster), **Summer** (30 % faster), **Autumn** (gathering +20%), **Winter** (food barely regrows, gathering −40%, tundra and hills cost +1 movement, bands on the move lose health from the cold unless they have Hide Wraps). The current season is shown in the resource bar; the map turns frosty in winter.
+## No seasons
+The game has no seasons (removed 7 Dec): a turn covers decades or centuries early on, so a season per turn made little sense. Food regrowth and gathering use the yearly average.
 
 ## Historic moments
 Big moments — achievements, a new camp level, heritage level 3 or 4, your first famous person, your belief, first contact, rival cities — appear as a banner in the middle of the screen (and are kept on the timeline).
@@ -214,7 +214,7 @@ The Clan is the tribe's pooled people and has no experience; a unit that rejoins
 | Technology | Effect | Learned by |
 |---|---|---|
 | Foraging | Food store +30%; +2 food for a camp by a river; rivers cost only +1 to cross. Unlocks Fishing Nets, Storage Baskets, Grinding Stones | gathering, Wild Wheat, berries, water, curiosities |
-| Hide Working | +1 movement; desert costs 1; no cold damage in winter; +5 healing while walking. Unlocks Hide Tents, Travois | hunting (hides), moving the camp, exploring, meeting peoples |
+| Hide Working | +1 movement; desert costs 1; +5 healing while walking. Unlocks Hide Tents, Travois | hunting (hides), moving the camp, exploring, meeting peoples |
 | Hunting & Tracking | +1 hunt strength; hunts wound 20% less; taming +20%. Unlocks Hunting Blind | hunting, fighting, taming |
 | Stone Tools | Equipment costs 4 of each material. Unlocks Tool Kit | flint, obsidian, quarries, hills, building equipment |
 | Fire Mastery | Wolves attack far less often; food store +25%. Unlocks the Stone Hearth | every turn in camp, fighting wolves, cooking the hunt |
@@ -257,7 +257,7 @@ Press **§** (Swedish keyboard; **`** on an English one, the key left of 1) or *
 | `village` · `turn [n]` · `event [id]` | found the village here · end n turns · show an event |
 
 ## Screen layout
-- **Top bar:** people, food, growth, morale, a collapsible Materials group (click to show all seven), Fame, season and year. On the right: Civilization [T], Overview [O], Timeline [L], Help [F1], Menu.
+- **Top bar:** people, food, growth, morale, a collapsible Materials group (click to show all seven), Fame and year. On the right: Civilization [T], Overview [O], Timeline [L], Help [F1], Menu.
 - **Unit panel (bottom):** portrait with health (and XP for soldiers), details, and only the actions that apply right now. Found Settlement stays visible on the Clan so you can see what is missing. When several units share a hex, their cards appear just above it.
 - **End Turn (bottom right):** says *Unit needs orders* while someone is waiting (it then jumps to that unit), and *End Turn* when everyone is done.
 - **Civilization panel [T]:** a drawer on the right, headed with your people's name (for example EGYPTIANS), with status, Heritage, Camp, Knowledge and the Chronicle. The name works in every age.
@@ -269,7 +269,7 @@ Press **§** (Swedish keyboard; **`** on an English one, the key left of 1) or *
 As in Civ 6, lenses live with the minimap: the **Lenses** button on top of the minimap (bottom left, or **M**) opens the list, and **1 / 2 / 3 / 4** pick a lens directly (the same key again turns it off). The active lens colours both the map and the minimap, so you can scan the whole map for good sites at a glance. Lenses: **Settlement sites** (green = good place to settle, the five best are outlined), **Diplomacy** (independent tribes coloured by attitude, rivals in their colour), **Movement** (on which turn the selected unit reaches each hex), **Knowledge** (what the land teaches, coloured by branch). "Food numbers on hexes" toggles the game/plant numbers.
 
 ## Overview and help
-**Overview [O]** lists all your units (with status and a Go-to button) and all known peoples. **Help [F1]** is an encyclopedia generated from the game data: controls, terrain, animals, heritage, Paleolithic technologies, camp equipment, units and leaders, knowledge, beliefs, wonders, morale, seasons, era stars and lenses.
+**Overview [O]** lists all your units (with status and a Go-to button) and all known peoples. **Help [F1]** is an encyclopedia generated from the game data: controls, terrain, animals, heritage, Paleolithic technologies, camp equipment, units and leaders, knowledge, beliefs, wonders, morale, calendar, era stars and lenses.
 
 ## Saving and settings
 Esc opens the game menu: Resume, Save (3 slots), Load (autosave or a slot), Settings, Exit to main menu, Quit. The game **autosaves at the end of every turn**. The start screen also has Load Game and Settings. Settings: animation speed, interface size, edge scrolling, fullscreen, tips and food numbers. Saves and settings are stored in Godot's user folder (`%APPDATA%\Godot\app_userdata\Civlike PoC - Nomad Phase` on Windows).
@@ -375,7 +375,7 @@ About every 4–6 turns an event offers a choice (strangers, floods, sickness, t
 - **Curiosities:** berry bushes, mushrooms, bird nests and wild honey — walk onto them for food.
 - **One kind of food on the land (7 Dec):** every hex holds whole units of **food**, shown as icons Civ style (one icon per unit left, an icon and a number from 5 up; icon `yields/food`, by default the leaves-and-wheat picture, swappable in `art/assets.json`). Terrain food: grassland 8, forest 6, plains 5, hills 3, tundra 3, desert 1; rivers +2; food resources add theirs (Bison Range +3, Salmon Run +4, Shellfish Beds +3, Berry Thicket +3, Wild Wheat +4, Horse Pasture +2; Wild Grain Fields +4). The camp gathers it; **game comes only from Hunters** hunting animals on the map.
 - **Heritage is the only difference** between kinds of food: food gathered from Bison Range builds Martial, from Salmon Run and Shellfish Beds Riverfolk, from Horse Pasture Pastoral, everything else Agrarian. Hunters' kills build Martial.
-- **Camps** work the camp hex plus the 6 around it. Each worker takes up to one unit of food a turn and gets 1.6 food for it (`FOOD_MULT`, more with Craft 2, Agrarian 1, Earth Mother; autumn +20 %, winter −40 %). Land gets **depleted** (turns brown) and regrows 5.5 % of its maximum a turn (×1.3 by a river; spring ×1.2, summer ×1.3, winter ×0.2; `REGEN_FOOD`, `REGEN_RIVER`). A good camp of 5 people can mostly stay; 8–10 people run short after roughly 7–15 turns, so the Clan has to move on now and then.
+- **Camps** work the camp hex plus the 6 around it. Each worker takes up to one unit of food a turn and gets 1.6 food for it (`FOOD_MULT`, more with Craft 2, Agrarian 1, Earth Mother; autumn +20 %, winter −40 %). Land gets **depleted** (turns brown) and regrows 5 % of its maximum a turn (×1.3 by a river; `REGEN_FOOD`, `REGEN_RIVER`). A good camp of 5 people can mostly stay; 8–10 people run short after roughly 7–15 turns, so the Clan has to move on now and then.
 - **Points of interest:** the first band within 1 hex claims the bonus.
 - **Rival tribes** (red / gold / violet) explore, hunt, camp and found their own cities.
 
@@ -388,7 +388,7 @@ About every 4–6 turns an event offers a choice (strangers, floods, sickness, t
   - `scripts/main_units.gd` — strength, stack combat, supply, War Chief, movement, orders, groups, hunting, taming
   - `scripts/main_camp.gd` — camps, equipment, build queue, founding, upkeep and turns
   - `scripts/main_ai.gd` — rival AI, independent tribes, diplomacy, raids on camps
-  - `scripts/main_events.gd` — events, seasons, wonders, fame, experience, beliefs, timeline, achievements
+  - `scripts/main_events.gd` — events, wonders, fame, experience, beliefs, timeline, achievements
   - `scripts/main_ui.gd` — camp screen, resource bar, panels, tips, lenses, knowledge screen, overview, help
   - `scripts/main_draw.gd` — drawing the map, terrain, rivers, units, effects
   - `scripts/main.gd` — start-up, input and orders, saving and loading, the game menu (the script on `Main.tscn`)

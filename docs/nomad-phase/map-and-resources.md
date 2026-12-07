@@ -91,6 +91,6 @@ Other places:
 
 ## Open
 - Resource effects for the village ("city" values) only used in phase 2.
-- Herds that migrate with the seasons.
+- Herds that wander over time.
 - Early vs late founding: a clear head start in phase 2 for founding early.
 - Balance after playtesting: how much do resources matter, are 3 turns enough?

@@ -8,7 +8,7 @@ func _shader_mat(path: String) -> ShaderMaterial:
 
 
 ## Shader layers between the terrain and the units: water highlights and cloudy fog of war.
-## Also the season tint over the whole map and a soft vignette.
+## Also a soft vignette.
 func _build_effects() -> void:
 	material = _shader_mat("res://shaders/terrain.gdshader")
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -46,9 +46,6 @@ func _build_effects() -> void:
 	fog_fx.material = _shader_mat("res://shaders/fog.gdshader")
 	fog_fx.draw.connect(_draw_fog_fx)
 	add_child(fog_fx)
-	season_mod = CanvasModulate.new()
-	season_mod.color = SEASON_TINT[_season()]
-	add_child(season_mod)
 	var vl := CanvasLayer.new()
 	vl.layer = 1
 	add_child(vl)
@@ -276,19 +273,6 @@ func _draw_fog_fx() -> void:
 			fog_fx.draw_texture_rect(fog_tex, Rect2(Hex.to_pixel(h) - sz / 2.0, sz), false)
 
 
-func _update_season_tint() -> void:
-	if season_mod == null:
-		return
-	var target: Color = SEASON_TINT[_season()]
-	if season_mod.color.is_equal_approx(target):
-		return
-	if season_tw:
-		season_tw.kill()
-	season_tw = create_tween()
-	season_tw.tween_property(season_mod, "color", target, 1.5)
-
-
-## Soft transitions between terrain types, sandy shores and lighter shallows.
 func _draw_blends() -> void:
 	for h in tiles:
 		var t: Dictionary = tiles[h]
@@ -1048,10 +1032,6 @@ func _draw() -> void:
 	if not ground_ok:
 		_draw_blends()
 	_draw_rivers()
-	if _season() == 3:
-		for h in tiles:
-			if tiles[h].explored and GameData.TERRAIN[tiles[h].terrain].passable:
-				draw_colored_polygon(Hex.corners(Hex.to_pixel(h)), Color(0.88, 0.94, 1.0, 0.22))
 	if decor_order.is_empty():
 		decor_order = tiles.keys()
 		decor_order.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
@@ -1079,7 +1059,6 @@ func _draw() -> void:
 		river_fx.queue_redraw()
 		icons_fx.queue_redraw()
 		fog_fx.queue_redraw()
-	_update_season_tint()
 
 
 ## Movement range of the selected unit: a faint wash over the hexes it can reach, a soft

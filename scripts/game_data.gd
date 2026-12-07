@@ -505,7 +505,7 @@ const TECHS := {
 	"foraging": {"name": "Foraging", "branch": 0, "age": 0, "heritage": "agrarian", "requires": [], "effect": "Food store +30%; +2 food a turn for a camp by a river; rivers cost only +1 to cross. Unlocks Fishing Nets, Storage Baskets, Grinding Stones.", "hint": "camp on grassland, by Wild Wheat, berries or water; gather curiosities", "unlocks": "Leads to Cultivation, Pottery and Fishing."},
 	"stone_tools": {"name": "Stone Tools", "branch": 1, "age": 0, "heritage": "craft", "requires": [], "effect": "Equipment costs 4 instead of 5 of each material. Unlocks Tool Kit.", "hint": "camp by flint, obsidian, a quarry or hills; build equipment", "unlocks": "Leads to Ground Stone Tools and Copper Working."},
 	"fire": {"name": "Fire Mastery", "branch": 1, "age": 0, "heritage": "craft", "requires": [], "effect": "Wolves attack far less often; food store +25%. Unlocks the Stone Hearth (fire pit tier 2).", "hint": "keep the camp (every turn camped), fight wolves, cook the hunt", "unlocks": "Leads to Pottery and Copper Working."},
-	"hide_working": {"name": "Hide Working", "branch": 2, "age": 0, "heritage": "wayfinding", "requires": [], "effect": "+1 movement for all bands; desert costs 1 movement; no cold damage in winter; +5 healing while walking. Unlocks Hide Tents, Travois.", "hint": "hunt for hides, move the camp, explore and meet other peoples", "unlocks": "Leads to Trailcraft, Weaving and Barter."},
+	"hide_working": {"name": "Hide Working", "branch": 2, "age": 0, "heritage": "wayfinding", "requires": [], "effect": "+1 movement for all bands; desert costs 1 movement; +5 healing while walking. Unlocks Hide Tents, Travois.", "hint": "hunt for hides, move the camp, explore and meet other peoples", "unlocks": "Leads to Trailcraft, Weaving and Barter."},
 	"hunting": {"name": "Hunting & Tracking", "branch": 3, "age": 0, "heritage": "martial", "requires": [], "effect": "+1 hunt strength; hunts wound 20% less; taming +20%. Unlocks Hunting Blind.", "hint": "hunt, fight and tame animals", "unlocks": "Leads to Warbands, Archery and Animal Husbandry."},
 	"rituals": {"name": "Rituals", "branch": 5, "age": 0, "heritage": "spiritual", "requires": [], "effect": "+50% heritage from places; each person lost gives +5 Spiritual and less morale loss. Unlocks Ritual Drum, Medicine Pouch.", "hint": "find caves, groves and natural wonders; ochre and healing herbs; bury the dead", "unlocks": "Leads to Ancestor Worship, Shamanism and Megaliths."},
 	"cultivation": {"name": "Cultivation", "branch": 0, "age": 1, "requires": [], "hint": "Wild Wheat, berries and wild grain in the land; gathering", "unlocks": "Fields on grassland and plains; the village grows faster."},
@@ -648,11 +648,3 @@ const FAME_AGE := 25
 const FAME_WONDER := 30
 const FAME_CITY := 20
 
-# ================================================================ seasons
-
-const SEASONS := [
-	{"name": "Spring", "color": Color(0.55, 0.9, 0.45), "desc": "Animals give birth: game regrows 30% faster."},
-	{"name": "Summer", "color": Color(1.0, 0.85, 0.35), "desc": "Plants regrow 30% faster."},
-	{"name": "Autumn", "color": Color(0.95, 0.55, 0.25), "desc": "Fruits and nuts: gathering +20%."},
-	{"name": "Winter", "color": Color(0.75, 0.88, 1.0), "desc": "No plant regrowth, gathering −40%, tundra and hills cost +1 movement, bands on the move lose 3 health from the cold (not with Hide Working)."},
-]

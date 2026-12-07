@@ -11,7 +11,7 @@ Everything about how the game is shown and controlled: screens, panels, lenses, 
 - **Less micromanagement:** later systems (research, Public Works, agents, preachers, trade) are windows owned by ministers instead of units on the map (`government/ministers.md`).
 
 ## Screen layout (built)
-- **Top bar:** people, food, growth, morale, a collapsible Materials group (click to show all seven), Fame, season and year. On the right: Civilization [T], Knowledge [K], Overview [O], Timeline [L], Help [F1], Menu.
+- **Top bar:** people, food, growth, morale, a collapsible Materials group (click to show all seven), Fame and year. On the right: Civilization [T], Knowledge [K], Overview [O], Timeline [L], Help [F1], Menu.
 - **Unit panel (bottom):** portrait with health (and XP for soldiers), details, current actions; Skills (War Chief), Build Outpost, Disband (with confirmation).
 - **Stack bar** above the unit panel: one card per unit with portrait, 0–3 stars, health and XP. Click picks a unit (or its group), Ctrl/Shift-click adds or removes units for one move. When several units share a hex their cards appear just above it.
 - **Minimap** bottom left (click/drag to jump) with the **Lenses** button on top.
@@ -27,7 +27,7 @@ Everything about how the game is shown and controlled: screens, panels, lenses, 
 | **Civilization panel** | T | Drawer on the right headed with the people's name: status, Heritage, Camp, Knowledge, Chronicle |
 | **Overview** | O | All units (status Fortified / Healing / Exploring / En route, Go-to button) and all known peoples with Fame, technologies and their influence on you |
 | **Timeline** | L | Timeline of moments; **Fame** tab (your age, technologies and Fame, ranking of the peoples; era stars removed 4 Dec); Achievements tab |
-| **Help** | F1 / H | Encyclopedia generated from game data (controls, terrain, animals, heritage, Paleolithic technologies, equipment, units and leaders, knowledge, beliefs, wonders, morale, seasons, fame, ages and cost, lenses) |
+| **Help** | F1 / H | Encyclopedia generated from game data (controls, terrain, animals, heritage, Paleolithic technologies, equipment, units and leaders, knowledge, beliefs, wonders, morale, calendar, fame, ages and cost, lenses) |
 | **Age screen** | — | When entering an age: at founding and when the first technology of a later age is learned |
 | **Skills** | button | The War Chief's skill tree (`units/war-chief.md`) |
 | **End screen** | — | Summary at founding: people trait, the free technologies from heritage, fresh water, village lands, knowledge carried into the village, Fame |

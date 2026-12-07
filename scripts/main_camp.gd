@@ -894,7 +894,7 @@ func _hex_slots(h: Vector2i) -> int:
 func _land_mult(t: Tribe, _b: Band) -> float:
 	var craft := 1.15 if t.lv("craft") >= 2 else 1.0
 	var m := FOOD_MULT * craft * (1.2 if t.lv("agrarian") >= 1 else 1.0) * (1.2 if t.belief == "earth_mother" else 1.0)
-	return m * [1.0, 1.0, 1.2, 0.6][_season()]
+	return m
 
 
 ## The heritage a unit of food from hex h builds: a resource's own (hunting grounds Martial, fish Riverfolk,
@@ -1312,10 +1312,6 @@ func _end_turn() -> void:
 	_turn_summary(before)
 	_save_game(GameConfig.SAVE_AUTO)
 	_expire_notifs()
-	var sd: Dictionary = GameData.SEASONS[_season()]
-	_toast("%s begins — %s" % [sd.name, sd.desc])
-	if _season() == 3:
-		_log("[color=#bdf]Winter begins.[/color] %s" % sd.desc)
 	_maybe_event()
 
 
@@ -1344,8 +1340,6 @@ func _upkeep(t: Tribe) -> void:
 				heal += 10.0  # Leader skill Field Camp
 			if not field and _enemy_land(b.pos, t) and heal > 0.0:
 				heal *= 0.5  # little rest in another tribe's land
-		if _season() == 3 and not b.camped and not t.knows("hide_working"):
-			heal -= 3.0 + (HEAL_REST if still else HEAL_WALK)  # the cold: no healing on the move, -3 health
 		if b.hearth and b.camped and t == player:
 			heal += 5.0 * t.tier_mult("fire_pit")
 			if t.camp_structures.has("medicine"):
@@ -1500,11 +1494,9 @@ func _regen() -> void:
 	for h in tiles:
 		var tile: Dictionary = tiles[h]
 		var rate := REGEN_RIVER if tile.river else 1.0
-		var season := _season()
 		if boosted.has(h):
 			rate *= boosted[h]
-		var srate: float = [1.2, 1.3, 1.0, 0.2][season]  # spring and summer regrow fastest, winter hardly at all
-		tile.food = minf(tile.food_max, tile.food + (tile.food_max * REGEN_FOOD + 0.01) * rate * srate)
+		tile.food = minf(tile.food_max, tile.food + (tile.food_max * REGEN_FOOD + 0.01) * rate)
 
 
 func _respawn() -> void:

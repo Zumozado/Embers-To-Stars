@@ -912,7 +912,7 @@ func _build_resource_bar() -> void:
 	var pad := Control.new()
 	pad.custom_minimum_size = Vector2(6, 0)
 	res_bar.add_child(pad)
-	for k in ["people", "food", "growth", "morale", "mats"] + GameData.MATERIAL_ORDER + ["fame", "season", "turn"]:
+	for k in ["people", "food", "growth", "morale", "mats"] + GameData.MATERIAL_ORDER + ["fame", "turn"]:
 		if k == "mats":
 			mats_btn = Button.new()
 			mats_btn.focus_mode = Control.FOCUS_NONE
@@ -979,13 +979,6 @@ func _draw_res_icon(ci: Control, k: String) -> void:
 				var a := -PI / 2.0 + TAU * i / 10.0
 				pts.append(c + Vector2(cos(a), sin(a)) * r)
 			ci.draw_colored_polygon(pts, Color(1.0, 0.85, 0.3))
-		"season":
-			var sc: Color = GameData.SEASONS[_season()].color
-			ci.draw_circle(c, 8, sc)
-			if _season() == 3:
-				for i in 3:
-					var a := TAU * i / 3.0
-					ci.draw_line(c - Vector2(cos(a), sin(a)) * 6, c + Vector2(cos(a), sin(a)) * 6, Color.WHITE, 1.5)
 		"turn":
 			ci.draw_arc(c, 8, 0, TAU, 20, Color(0.9, 0.85, 0.7), 1.5)
 			ci.draw_line(c, c + Vector2(0, -6), Color(0.9, 0.85, 0.7), 1.5)
@@ -1015,7 +1008,6 @@ func _refresh_resource_bar() -> void:
 		"morale": "%d" % int(t.morale),
 		"turn": "%s  (turn %d)" % [GameData.year_text(turn), turn],
 		"fame": "%d" % t.fame,
-		"season": GameData.SEASONS[_season()].name,
 	}
 	var nums := {"people": t.population(), "food": int(t.food), "growth": int(t.growth), "morale": int(t.morale), "fame": t.fame}
 	for m in GameData.MATERIAL_ORDER:
@@ -1026,7 +1018,6 @@ func _refresh_resource_bar() -> void:
 		"growth": "Growth toward the next person. Births only happen while you have a camp.",
 		"morale": "Morale: %s\n%s\n\nDrops with unemployment, hunger and deaths; rises with surplus food, drummers and keepers." % [GameData.MORALE_TIERS[_morale_tier(t)].name, GameData.MORALE_TIERS[_morale_tier(t)].desc],
 		"turn": "This turn covers %d years. The nomad age begins in %s; early turns cover centuries, later ones single years." % [GameData.years_per_turn_at(GameData.year_of(turn)), GameData.year_text(1)],
-		"season": "%s: %s\nNext: %s" % [GameData.SEASONS[_season()].name, GameData.SEASONS[_season()].desc, GameData.SEASONS[(_season() + 1) % 4].name],
 		"fame": _fame_tooltip(),
 	}
 	var fb := "Food store / capacity (net change last turn)\n"
@@ -2073,10 +2064,8 @@ func _help_topics() -> Dictionary:
 	for mt in GameData.MORALE_TIERS:
 		s += "\n[b]%s[/b] (%d+): %s" % [mt.name, int(mt.min), mt.desc]
 	d["Morale"] = s
-	s = "A turn covers %d years now (the calendar follows history: early turns cover centuries, later ones single years); the seasons cycle every four turns.\n" % GameData.years_per_turn_at(GameData.year_of(turn))
-	for sn in GameData.SEASONS:
-		s += "\n[b]%s[/b]: %s" % [sn.name, sn.desc]
-	d["Seasons"] = s
+	s = "A turn covers %d years now (the calendar follows history: early turns cover centuries, later ones single years)." % GameData.years_per_turn_at(GameData.year_of(turn))
+	d["Calendar"] = s
 	s = "Fame is the score. Each technology learned gives %d Fame, entering a new age %d, a wonder %d and founding a city %d.\n\n[b]Ages[/b] work as in Civ: your age is the age of the most advanced technology you know (the Neolithic begins when you found the village). Nothing is locked by age.\n\n[b]Cost[/b]: the Paleolithic and Neolithic cost 100 a technology, the Bronze Age 250, the Iron Age 500, then about ×1.8 per age. Each technology you already know in the same branch makes the next one %d%% dearer (from the Neolithic); a people you have met who already knows it makes it %d%% cheaper. The meter shows how far along it is." % [GameData.FAME_PER_TECH, GameData.FAME_AGE, GameData.FAME_WONDER, GameData.FAME_CITY, int(GameData.TECH_FOCUS * 100), int(GameData.TECH_CATCHUP * 100)]
 	d["Fame, ages and cost"] = s
 	d["Resources & settlement sites"] = "The nomad age is a search for the best place to settle.\n\n[b]Resources[/b] lie in small clusters. Round badge = [b]food[/b] (more game or plants). Square = [b]material[/b]: a camp within 1 hex gathers it every turn. Diamond = [b]special[/b]: morale or healing while camped nearby, joy and trade in the village.\n\n[b]Hidden resources[/b] appear when your knowledge grows: Wild Wheat (Agrarian 2), Obsidian (Craft 2), Copper (Craft 3), Salt (Wayfinding 1), Healing Herbs (Spiritual 1), Horse Pasture (Pastoral 2).\n\n[b]Natural wonders[/b] (one of each per map): Great Waterfall, Hot Springs, Elder Oak.\n\n[b]The village lands[/b] are every hex within 2 of where you establish it. They become the village's own in the settled age, so look before you settle: the Settlement sites lens rates each hex with ★ and shows the lands around the hex under the mouse; Found Settlement [F] marks the best sites on the map.\n\nTo found the settlement (your first village) you need all six Paleolithic technologies, %d people and %d turns camped on the spot. [b]Outposts[/b] claim land so other peoples can't camp there. Equipment you built at an earlier camp costs half to rebuild.\n\n[b]Outposts[/b]: a military unit claims its hex and the land around it with Build Outpost [U] (%d turns, free, no limit). Other peoples can't camp on claimed land. The unit may leave; an enemy unit that walks into an empty outpost destroys it, and so does winning a fight against the units on it. A unit fortified on its own outpost gets +25%% defence." % [FOUND_POP, FOUND_CAMP_TURNS, OUTPOST_TURNS]

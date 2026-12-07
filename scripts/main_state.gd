@@ -66,10 +66,10 @@ const SUPPLY_ENEMY := 0.05       # -5 % more in another tribe's land (and half h
 # plants poorer but steadier; a good camp of ~10 people runs short after about 15-25 turns).
 # One kind of food on the land (decided 7 Dec): the camp gathers it; game comes only from Hunters on the map.
 # Whether food counts as hunting, fishing or gathering only matters for heritage (a resource's "herit").
-const REGEN_FOOD := 0.055
+const REGEN_FOOD := 0.05     # seasons removed 7 Dec: the yearly average
 const REGEN_RIVER := 1.3
 const RIVER_FOOD := 2           # river hexes hold this much more food
-const FOOD_MULT := 1.6          # food a worker gets per unit taken from the land
+const FOOD_MULT := 1.5          # food a worker gets per unit taken from the land
 const BLIND_HUNT := 0.15        # Hunting Blind: hunt success for hunters within 2 hexes of the camp
 const LAND_RADIUS := 2           # a camp's or village's land, for own/enemy land
 # Borders and influence (decided 4 Dec, overview/borders-and-influence.md). Numbers to tune.
@@ -265,10 +265,8 @@ var fog_fx: Node2D
 var fog_tex: GradientTexture2D
 
 
-var season_mod: CanvasModulate
 
 
-var season_tw: Tween
 
 
 var river_pts: Array = []
@@ -670,7 +668,6 @@ func _notify(text: String, col: Color, pos := Vector2i(-9999, -9999), glyph := "
 
 # ---------------------------------------------------------------- visual effects
 
-const SEASON_TINT := [Color(1.0, 1.0, 0.97), Color(1.0, 0.98, 0.9), Color(1.0, 0.92, 0.84), Color(0.86, 0.92, 1.0)]
 
 
 ## Terrain colour and land/water per hex, packed in a small texture the coast shader reads.
@@ -928,10 +925,6 @@ func _toggle_menu() -> void:
 
 
 @warning_ignore("unused_parameter")
-func _season() -> int:
-	return 0
-
-
 @warning_ignore("unused_parameter")
 func _wonder_progress(t: Tribe) -> void:
 	pass

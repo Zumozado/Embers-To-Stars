@@ -1,5 +1,5 @@
 extends "res://scripts/main_ai.gd"
-## Events, seasons, wonders, fame, experience and promotions, beliefs, historic moments, timeline and achievements.
+## Events, wonders, fame, experience and promotions, beliefs, historic moments, timeline and achievements.
 
 # ---------------------------------------------------------------- events
 
@@ -351,11 +351,7 @@ func _show_event(ev: Dictionary) -> void:
 		vb.add_child(btn)
 
 
-# ================================================================ seasons, wonders
-
-func _season() -> int:
-	return (turn - 1) % 4
-
+# ================================================================ wonders
 
 func _wonder_owner(id: String) -> Tribe:
 	for t in tribes:

@@ -3,6 +3,7 @@
 What has been built in the game, newest first. Rules are described in the game's `README.md`; design in the mechanic documents.
 
 ## 7 Dec 2026
+- **Seasons removed:** no season per turn any more (a turn covers decades early on). Regrowth (5 %) and gathering (1.5 food a unit) use the yearly average; no winter movement cost, cold damage, frost tint or season item in the top bar. The Harsh Winter stays as an event. Help topic Seasons became Calendar.
 - **One kind of food:** the land holds whole units of food instead of game and plants (grassland 8, forest 6, plains 5, hills 3, tundra 3, desert 1, rivers +2); the camp only gathers, game comes from Hunters. The kind only decides heritage (Bison Range Martial, fish Riverfolk, Horse Pasture Pastoral, else Agrarian). One food icon per unit on the map. Regrowth 5.5 % a turn. Hunting Blind now helps Hunters near the camp (+15 % hunt success). Hunting & Tracking learned a bit more from camp life and plains/tundra so rivals still learn it. Rivals found around turns 50–68 in headless runs.
 - **Tests in the repo:** `tests/` holds the headless and screenshot test scripts (pacing, depletion, site picker, borders, knowledge screen).
 
