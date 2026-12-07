@@ -74,7 +74,7 @@ No unit can enter water in the nomad age. The split is there for boats later: ea
 | Select band / cycle a stack | Left-click your band · Tab = cycle all bands |
 | Move | Right-click or left-click a hex |
 | Make camp (pick the site) / break camp | C / B |
-| Open the camp screen | Click your Clan · Enter (Esc to close) |
+| Open the camp screen | Click your Clan · Enter (Esc to close; Y there hides the hex numbers) |
 | Train Scout / Warrior | V / N |
 | Tame adjacent horses or goats | Y |
 | Split band | X (half the people form a new band) |
@@ -138,7 +138,7 @@ There are **7 heritages**: Martial (hunting), Pastoral (herding), Agrarian (gath
 - **Achievements:** 22 of them (Mammoth Hunter, Master Builder, Peacemaker, Early Founder…). They pop up when earned, appear on the timeline, and are **saved between games** — see them on the start screen or in the Timeline's Achievements tab.
 
 ## Ancient wonders
-Wonders of the nomad age are unlocked by Paleolithic technologies, equipment and heritage, and built at the Clan over several turns (place up to 3 people at the wonder site on the camp screen; work continues while the camp stays at the site). **Only one people can build each wonder, and your rivals race you for them.**
+Wonders of the nomad age are unlocked by Paleolithic technologies, equipment and heritage, and built at the Clan over several turns (place up to 3 people at the wonder on the camp screen's bottom strip; work continues while the camp stays at the site). **Only one people can build each wonder, and your rivals race you for them.**
 
 | Wonder | Real date | Needs | Bonus |
 |---|---|---|---|
@@ -278,13 +278,11 @@ Esc opens the game menu: Resume, Save (3 slots), Load (autosave or a slot), Sett
 The bar along the top shows people, food (with net change), growth, morale and your materials. Values flash green or red when they change; hover the food icon to see where your food came from. At the start of each turn a short summary shows what changed.
 
 ## The camp screen
-**Click your Clan** on the map (or press **Enter**) to open the camp screen; **Esc** returns to the map.
-- **Top:** a checklist for the permanent village: the six Paleolithic technologies (filled when learned, a ring for progress), people (x / 10) and turns camped here (x / 3), with what is still missing.
-- **Centre:** your camp grows as you do. There is one tent for every two people, the trodden area grows with the equipment you set up, and equipment appears around the fire as you build it.
-- **Slots:** under each piece of equipment, a dashed circle is a free place and a figure is a person working there. **Click** an empty slot to place someone, click a person to take them out, or **drag** people between slots and the pool at the bottom.
-- **Pool:** people not at the equipment work the land; anyone the land can't feed stands idle (marked "z").
-- **Left:** how many technologies are learned and which is furthest behind (with how to learn it), growth, morale, a food breakdown, what the camp teaches and the **land view** (Civ city-screen style): the camp's 7 hexes with the food per turn from the people working each one, the materials it gives (deposits, quarry, cave) and its resource; figures for people working it, rings for free places, a cross where the land is spent. Hovering a hex shows game and plants left, food, materials and what it teaches. **Click a hex to lock it** (gold edge and padlock): locked hexes are worked first, in the order you locked them; click again to free it. Locks are cleared when the camp moves. Below it: the materials the land gives as a whole (wood from forest, fiber from grass while people gather, clay by a river).
-- **Right, like a Civ build list:** **Build** shows the equipment you have unlocked, **Upgrade** what stands, **Wonders** only those your tribe now has the knowledge and heritage for (the site and materials are the last steps), and **Unlocks later** lists what is still locked and what it needs.
+**Click your Clan** on the map (or press **Enter**) to open the camp screen; **Esc** or **Back to map** returns. Since 8 Dec it is the map itself, Civ 5 style: the camera zooms in on the camp, its 7 hexes are lit and the rest of the map is dimmed. The minimap, lenses, unit panel and the other map panels are hidden; the top bar stays. The banner above the map gives the camp's name and people.
+- **The land on the map (Civ city-screen style):** each of the camp's hexes shows the food per turn from the people working it, the materials it gives (deposits, quarry, cave), figures for people working it, rings for free places and a cross where the land is spent. Hovering a hex shows food left, people, materials and what it teaches. **Click a hex to lock it** (gold edge and padlock): locked hexes are worked first, in the order you locked them; click again to free it, or click the camp hex to free all locks. Locks are cleared when the camp moves. **Y** hides and shows the numbers; the mouse wheel zooms.
+- **Left — status:** food a turn and the store (hover for the breakdown), how many turns the land lasts at this pace, growth with turns to the next person, morale and production. **Ready to settle:** technologies, people and turns camped, what is learned and which technology is furthest behind. **People:** how many gather, herd or stand idle, builders −/+ while something is being built, and a **focus** (Growth & Food, Crafting, Faith, Defense) that places people for you; changing anyone by hand switches to Custom. **This camp teaches** per turn (hover for the sources) and the materials the land gives as a whole.
+- **Bottom — built:** a card for each piece of equipment that stands, with its picture, tier, what it gives and its workers (−/+), and the wonder under construction with its workers (up to 3).
+- **Right, like a Civ build list:** **Train** (Hunter, War Chief, Canoe), **Under construction** (the queue with turns per item; ▲ builds an item earlier, ✕ stops it), **Build** shows the equipment you have unlocked with cost and turns, **Upgrade** what stands, **Wonders** only those your tribe now has the knowledge and heritage for (the site and materials are the last steps), and **Unlocks later** lists what is still locked and what it needs.
 - **Equipment (since 3 Dec):** everything the Clan builds is portable gear that gives an edge in the nomad age only — it isn't needed to found the village and is left behind when you do. Fixed buildings (drying racks, storage pit, knapping site, ancestor stone, watchtower, palisade) wait for the village. The fire pit is always there.
 
 | Equipment | Unlocked by | Effect |
@@ -299,7 +297,7 @@ The bar along the top shows people, food (with net change), growth, morale and y
 | Storage Baskets | Foraging | Food store +25% (+50% with a Preserver) |
 | Grinding Stones | Foraging | +1 food per Wild Wheat or Wild Grain in the land; Grinder +2 food |
 
-- **Tiers:** tier 2 needs level 2 in the heritage that goes with it (the Stone Hearth needs Fire Mastery); tier 3 comes with the village. Each tier adds a worker slot, makes the effects 50% stronger and looks different on the camp screen. Equipment keeps its tier when packed.
+- **Tiers:** tier 2 needs level 2 in the heritage that goes with it (the Stone Hearth needs Fire Mastery); tier 3 comes with the village. Each tier adds a worker slot, makes the effects 50% stronger and has its own picture on the camp screen. Equipment keeps its tier when packed.
 
 ## The Clan
 - Your first band carries the **Clan** — the seed of your permanent village (gold ring when camped).

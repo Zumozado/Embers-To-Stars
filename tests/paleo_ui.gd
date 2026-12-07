@@ -31,6 +31,10 @@ func _process(_d: float) -> bool:
 	if frame == 45:
 		root.get_viewport().get_texture().get_image().save_png("res://tests/pk1.png")
 		main._close_popup()
+		for c in main.get_children():
+			if c is CanvasLayer and c.layer == 20:
+				c.queue_free()
+		main.event_open = false
 		main._open_camp()
 	if frame == 75:
 		root.get_viewport().get_texture().get_image().save_png("res://tests/pk2.png")

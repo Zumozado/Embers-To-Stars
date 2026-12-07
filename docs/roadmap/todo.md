@@ -1,4 +1,4 @@
-# Roadmap — open work and decisions (updated 4 Dec 2026)
+# Roadmap — open work and decisions (updated 8 Dec 2026)
 
 What is left to do, in rough priority order. What has already been built is in `roadmap/built-log.md`. Decision: **game mechanics first, then the map is rebuilt in full 3D in Civ 4 style** (`art/map-graphics-plan.md`).
 
@@ -9,6 +9,10 @@ What is left to do, in rough priority order. What has already been built is in `
 4. ~~Six branches, next age, cost along the tree, era stars removed~~ — built 4 Dec.
 5. **Design the village:** yields, buildings (incl. the fixed camp structures moved here), new villages, Public Works, indirect steering of learning before Writing.
 6. **Build the village**, then Overseer, Council of Elders, Writing and the science minister, the other ministers.
+
+## Decided 8 Dec: the camp screen is the map (built)
+- Civ 5 style city view: the camera centres on the camp, its land is lit, the rest dimmed; minimap and map panels hidden; status left, build queue right, built equipment as named cards along the bottom; people with −/+ and focus buttons; Y hides the hex numbers. Picked from what Civ and Humankind players ask for (everything on one screen, a build queue, growth turns, names not only icons, breakdowns on hover) and against what they dislike (panels covering the map, states instead of numbers, missing information).
+- **Phase 2:** arrows in the name banner to step between settlements, and an **overview of all settlements** (one of the most asked-for screens in Civ 7 and Humankind). The same screen serves camp, settlement and city.
 
 ## Decided 7 Dec: no seasons (built)
 - Seasons removed; food uses the yearly average. Good and bad years could come back later as events.

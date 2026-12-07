@@ -108,6 +108,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var k := event as InputEventKey
 		if k and k.pressed and not k.echo and k.keycode in [KEY_ESCAPE, KEY_ENTER]:
 			_close_camp()
+		elif k and k.pressed and not k.echo and k.keycode == KEY_Y:
+			camp_yields = not camp_yields
 		return
 	var motion := event as InputEventMouseMotion
 	if motion:
@@ -456,6 +458,8 @@ func _process(delta: float) -> void:
 			dir.y -= 1
 		elif mpos.y > vs.y - 12:
 			dir.y += 1
+	if camp_open:
+		dir = Vector2.ZERO  # the camp screen keeps the camp in view
 	if dir != Vector2.ZERO:
 		camera.position += dir.normalized() * 700.0 * delta / camera.zoom.x
 		camera_target = camera.position
@@ -469,9 +473,6 @@ func _process(delta: float) -> void:
 		cv_flash[id] -= delta
 		if cv_flash[id] <= 0.0:
 			cv_flash.erase(id)
-	if camp_open:
-		camp_view.queue_redraw()
-		return
 	overlay.queue_redraw()
 	if minimap:
 		minimap.queue_redraw()

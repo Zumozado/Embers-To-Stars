@@ -1107,7 +1107,7 @@ func _draw_overlay() -> void:
 			if ob.camped and ob != b and (t == player or visible_tiles.has(ob.pos)):
 				for h in _camp_area(ob.pos):
 					_outline(ci, h, Color(t.color, 0.55), 2.0)
-	if b and not game_over:
+	if b and not game_over and not camp_open:
 		if b.camped:
 			for h in _camp_area(b.pos):
 				_outline(ci, h, Color(1, 0.85, 0.3, 0.9), 2.0)
@@ -1116,7 +1116,7 @@ func _draw_overlay() -> void:
 			_draw_reach(ci, time)
 	# Queued routes of your other bands (faint)
 	for ob in player.bands:
-		if not ob.path.is_empty() and (ob != b or preview.is_empty()):
+		if not camp_open and not ob.path.is_empty() and (ob != b or preview.is_empty()):
 			Art.route(ci, ob.pos, ob.path, _route_turns(ob, ob.path), font, ob != b, "")
 	if b and not preview.is_empty():
 		var kind := "hunt" if _animal_at(preview[-1]) >= 0 else ""
@@ -1206,7 +1206,8 @@ func _draw_overlay() -> void:
 				var bname: String = t.tribe_name.replace(" Tribe", "")
 				if t.minor:
 					bname = "%s (%s)" % [t.tribe_name, t.attitude()]
-				Art.camp_banner(ci, ob.vis, bname, ob.population, t.color, font, btxt, bfrac)
+				if not (camp_open and t == player):  # the camp screen has its own name banner
+					Art.camp_banner(ci, ob.vis, bname, ob.population, t.color, font, btxt, bfrac)
 			if t != player and t.attitude() == "Hostile":
 				ci.draw_arc(ob.vis + Vector2(0, 8), 36.0, 0, TAU, 32, Color(1, 0.25, 0.2, 0.8), 2.5)
 	for pos in drawn:
@@ -1225,9 +1226,31 @@ func _draw_overlay() -> void:
 					_draw_unit_badge(ci, c + (at + Vector2(0, -30 + i * 20)) * k, units[i])
 		_draw_stack_card(ci, pos, units)
 	_draw_effects(ci)
+	if camp_open:
+		_draw_camp_mode(ci)
+		return
 	if tiles.has(hover):
 		_outline(ci, hover, Color.WHITE, 3.0)
 		_draw_odds(ci)
+
+
+## While the camp screen is open: the map outside the camp's land is dimmed and the land shows
+## what each hex gives (Y hides the numbers).
+func _draw_camp_mode(ci: CanvasItem) -> void:
+	var h := player.hearth()
+	if h == null:
+		return
+	var area := {}
+	for a in Hex.in_range(h.pos, 1):
+		area[a] = true
+	for a in Hex.in_range(h.pos, 16):
+		if tiles.has(a) and not area.has(a):
+			ci.draw_colored_polygon(_full_corners(Hex.to_pixel(a)), Color(0.03, 0.025, 0.02, 0.55))
+	for a in area:
+		if tiles.has(a):
+			_outline(ci, a, Color(1, 0.85, 0.3, 0.9), 2.0)
+	if camp_yields:
+		_draw_land_view(ci)
 
 
 ## Civ style combat preview: with one of your units selected, hovering an animal or a rival camp

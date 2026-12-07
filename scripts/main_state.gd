@@ -433,25 +433,28 @@ var camp_open := false
 var camp_layer: CanvasLayer
 
 
-var camp_view: Control
+var camp_view: Control          # the open map area of the camp screen (takes the clicks on the camp's hexes)
+
+
+var camp_built: HBoxContainer   # the strip of built equipment along the bottom of the camp screen
+
+
+var camp_banner: Label
+
+
+var camp_cam_saved := {}        # camera position and zoom to return to when the camp screen closes
+
+
+var camp_yields := true         # Y on the camp screen: show what each of the camp's hexes gives
+
+
+var ui_layer: CanvasLayer       # the map interface; hidden while the camp screen is open
 
 
 var camp_left: VBoxContainer
 
 
 var camp_right: VBoxContainer
-
-
-var cv_drag := {}                 # what is being dragged on the camp screen
-
-
-var cv_press := Vector2.ZERO
-
-
-var cv_dragging := false
-
-
-var cv_hover := {}
 
 
 var res_bar: HBoxContainer
@@ -879,6 +882,10 @@ func _update_preview() -> void:
 
 @warning_ignore("unused_parameter")
 func _arrive_camp(b: Band) -> void:
+	pass
+
+
+func _zoom_at(_factor: float) -> void:
 	pass
 
 

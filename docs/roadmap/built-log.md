@@ -2,6 +2,9 @@
 
 What has been built in the game, newest first. Rules are described in the game's `README.md`; design in the mechanic documents.
 
+## 8 Dec 2026
+- **Camp screen on the map (Civ 5 style):** the drawn camp scene (equipment in a ring, people dragged to slots) is replaced by the map: the camera zooms in on the camp, its 7 hexes show food per turn, materials and worker places (click locks a hex, the camp hex frees all locks, Y hides the numbers), the rest of the map is dimmed and the minimap and map panels are hidden. Left: status with turns (food, how long the land lasts, growth, morale, production), Ready to settle, People (−/+, focus buttons), This camp teaches. Bottom: a card per built piece of equipment (picture, tier, effect, workers −/+) and the wonder. Right: Train, the build queue (▲ moves an item earlier), Build, Upgrade, Wonders, Unlocks later.
+
 ## 7 Dec 2026
 - **Seasons removed:** no season per turn any more (a turn covers decades early on). Regrowth (5 %) and gathering (1.5 food a unit) use the yearly average; no winter movement cost, cold damage, frost tint or season item in the top bar. The Harsh Winter stays as an event. Help topic Seasons became Calendar.
 - **One kind of food:** the land holds whole units of food instead of game and plants (grassland 8, forest 6, plains 5, hills 3, tundra 3, desert 1, rivers +2); the camp only gathers, game comes from Hunters. The kind only decides heritage (Bison Range Martial, fish Riverfolk, Horse Pasture Pastoral, else Agrarian). One food icon per unit on the map. Regrowth 5.5 % a turn. Hunting Blind now helps Hunters near the camp (+15 % hunt success). Hunting & Tracking learned a bit more from camp life and plains/tundra so rivals still learn it. Rivals found around turns 50–68 in headless runs.

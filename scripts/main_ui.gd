@@ -2,14 +2,28 @@ extends "res://scripts/main_events.gd"
 ## The interface: camp screen, resource bar, panels and buttons, tips, lenses, knowledge screen, overview and help.
 
 # ================================================================ camp screen
+## The camp screen is the map itself, Civ 5 style: the camera centres on the camp, its land is lit
+## and the rest of the map dimmed; status on the left, the build queue on the right and what is
+## built in a strip along the bottom. The minimap and the other map panels are hidden.
+
+const CAMP_ZOOM := 1.7
+const CAMP_LEFT_W := 330.0
+const CAMP_RIGHT_W := 380.0
+const CAMP_STRIP_H := 150.0
+
 
 func _open_camp() -> void:
 	var h := player.hearth()
 	if h == null or not h.camped or game_over:
 		return
 	selected = h
+	if not camp_open:
+		camp_cam_saved = {"pos": camera.position, "zoom": camera.zoom}
 	camp_open = true
 	camp_layer.visible = true
+	if ui_layer:
+		ui_layer.visible = false
+	_camp_center_camera(h.pos)
 	_refresh()
 
 
@@ -17,9 +31,24 @@ func _close_camp() -> void:
 	camp_open = false
 	if camp_layer:
 		camp_layer.visible = false
-	cv_drag = {}
-	cv_dragging = false
+	if ui_layer:
+		ui_layer.visible = true
+	if not camp_cam_saved.is_empty():
+		camera.zoom = camp_cam_saved.zoom
+		camera.position = camp_cam_saved.pos
+		camera_target = camera.position
+		camp_cam_saved = {}
 	_refresh()
+
+
+## Zoom in and put the camp in the middle of the free map area between the panels.
+func _camp_center_camera(pos: Vector2i) -> void:
+	camera.zoom = Vector2(CAMP_ZOOM, CAMP_ZOOM)
+	var vs := get_viewport().get_visible_rect().size
+	var area_center := Vector2(CAMP_LEFT_W + (vs.x - CAMP_LEFT_W - CAMP_RIGHT_W) / 2.0, 44.0 + (vs.y - 44.0 - CAMP_STRIP_H) / 2.0)
+	var offset := area_center - vs / 2.0
+	camera.position = Hex.to_pixel(pos) - offset / CAMP_ZOOM
+	camera_target = camera.position
 
 
 func _build_camp_screen() -> void:
@@ -28,19 +57,16 @@ func _build_camp_screen() -> void:
 	camp_layer.visible = false
 	add_child(camp_layer)
 	var theme := _make_theme()
-	var bg := ColorRect.new()
-	bg.color = Color(0.09, 0.075, 0.06)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	camp_layer.add_child(bg)
 	var root := HBoxContainer.new()
 	root.theme = theme
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.offset_top = 44
 	root.add_theme_constant_override("separation", 0)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	camp_layer.add_child(root)
-	# left: development
+	# left: the camp's status and its people
 	var lp := PanelContainer.new()
-	lp.custom_minimum_size = Vector2(330, 0)
+	lp.custom_minimum_size = Vector2(CAMP_LEFT_W, 0)
 	root.add_child(lp)
 	var lm := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -53,26 +79,54 @@ func _build_camp_screen() -> void:
 	camp_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	camp_left.add_theme_constant_override("separation", 6)
 	ls.add_child(camp_left)
-	# center: the camp scene
+	# centre: the map shows through; the camp's hexes take clicks, the strip below lists what is built
 	var center := VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_theme_constant_override("separation", 0)
 	root.add_child(center)
+	var banner_row := CenterContainer.new()
+	banner_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner_row.custom_minimum_size = Vector2(0, 40)
+	center.add_child(banner_row)
+	camp_banner = Label.new()
+	camp_banner.add_theme_font_size_override("font_size", 18)
+	camp_banner.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+	camp_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	camp_banner.add_theme_constant_override("outline_size", 5)
+	banner_row.add_child(camp_banner)
 	camp_view = Control.new()
 	camp_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	camp_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	camp_view.mouse_filter = Control.MOUSE_FILTER_STOP
-	camp_view.draw.connect(_draw_camp_view)
-	camp_view.gui_input.connect(_camp_view_input)
+	camp_view.gui_input.connect(_camp_map_input)
 	center.add_child(camp_view)
+	var strip := PanelContainer.new()
+	strip.custom_minimum_size = Vector2(0, CAMP_STRIP_H)
+	center.add_child(strip)
+	var sm := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		sm.add_theme_constant_override("margin_" + side, 8)
+	strip.add_child(sm)
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 8)
+	sm.add_child(srow)
+	var ss := ScrollContainer.new()
+	ss.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ss.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	srow.add_child(ss)
+	camp_built = HBoxContainer.new()
+	camp_built.add_theme_constant_override("separation", 8)
+	ss.add_child(camp_built)
 	var back := Button.new()
-	back.text = "Back to map [Esc]"
-	back.custom_minimum_size = Vector2(0, 40)
+	back.text = "Back to\nmap [Esc]"
+	back.custom_minimum_size = Vector2(96, 0)
 	back.focus_mode = Control.FOCUS_NONE
 	back.pressed.connect(_close_camp)
-	center.add_child(back)
-	# right: build and upgrade
+	srow.add_child(back)
+	# right: the build queue, what can be built, upgrades and wonders
 	var rp := PanelContainer.new()
-	rp.custom_minimum_size = Vector2(380, 0)
+	rp.custom_minimum_size = Vector2(CAMP_RIGHT_W, 0)
 	root.add_child(rp)
 	var rm := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -86,306 +140,165 @@ func _build_camp_screen() -> void:
 	rs.add_child(camp_right)
 
 
-## Where each structure stands on the camp screen.
-## Where each built structure stands on the camp screen. The ring fills up as the camp grows.
-func _cv_positions() -> Dictionary:
-	var sz := camp_view.size
-	var c := Vector2(sz.x / 2.0, sz.y * 0.5)
-	var out := {"fire_pit": c, "wonder": c + Vector2(-sz.x * 0.17, sz.y * 0.03)}
-	var built: Array = GameData.STRUCTURE_ORDER.slice(1).filter(func(id): return player.camp_structures.has(id))
-	var n := maxi(built.size(), 6)
-	var lvl := _camp_look(player)
-	var spread: float = [0.78, 0.9, 1.0][lvl]
-	var rx := sz.x * 0.36 * spread
-	var ry := sz.y * 0.28 * spread
-	for i in built.size():
-		var a := -PI / 2.0 + TAU * i / n
-		out[built[i]] = c + Vector2(cos(a) * rx, sin(a) * ry)
-	return out
+## The hex of the map under a point of the camp screen's open map area.
+func _camp_map_hex(p: Vector2) -> Vector2i:
+	return Hex.from_pixel(_screen_to_world(camp_view.global_position + p))
 
 
-func _cv_slot_pos(base: Vector2, i: int, n: int) -> Vector2:
-	return base + Vector2((i - (n - 1) / 2.0) * 28.0, 46.0)
+## Mouse on the open map area of the camp screen: hover a camp hex for its details, click to lock
+## it (worked first), click the camp itself to free all locks; the wheel zooms.
+func _camp_map_input(event: InputEvent) -> void:
+	var h := player.hearth()
+	if h == null:
+		return
+	var mb := event as InputEventMouseButton
+	if event is InputEventMouseMotion:
+		var hx := _camp_map_hex(event.position)
+		camp_view.tooltip_text = _land_hex_tip(hx) if Hex.distance(hx, h.pos) <= 1 else ""
+		return
+	if mb == null or not mb.pressed:
+		return
+	match mb.button_index:
+		MOUSE_BUTTON_WHEEL_UP:
+			_zoom_at(1.12)
+		MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_at(1.0 / 1.12)
+		MOUSE_BUTTON_LEFT:
+			var hx := _camp_map_hex(mb.position)
+			if hx == h.pos and not player.locked_land.is_empty() and _hex_slots(hx) == 0:
+				player.locked_land.clear()
+			elif Hex.distance(hx, h.pos) > 1:
+				return
+			elif tiles.has(hx) and _passable(hx) and _hex_slots(hx) > 0:
+				_toggle_land_lock(hx)
+			elif player.locked_land.has(hx):
+				player.locked_land.erase(hx)
+			elif hx == h.pos:
+				player.locked_land.clear()
+			_refresh_camp_screen()
 
 
-func _cv_pool_rect() -> Rect2:
-	var sz := camp_view.size
-	return Rect2(Vector2(20, sz.y - 96), Vector2(sz.x - 40, 86))
-
-
+## People in the camp not placed in equipment, a wonder or building (they work the land or idle).
 func _cv_pool_count() -> int:
 	var h := player.hearth()
 	return 0 if h == null else h.population - _struct_workers(player)
 
 
-## What is under the mouse on the camp screen.
-func _cv_hit(p: Vector2) -> Dictionary:
-	var t := player
-	var pos := _cv_positions()
-	if not t.wonder.is_empty():
-		var wb: Vector2 = pos["wonder"]
-		for i in 3:
-			if p.distance_to(_cv_slot_pos(wb, i, 3)) < 13.0:
-				return {"type": "slot", "id": "wonder", "i": i, "filled": i < t.wonder_workers}
-	for id in pos:
-		if id == "wonder":
-			continue
-		var base: Vector2 = pos[id]
+## About how many turns until the next person is born (-1: not growing).
+func _growth_turns(t: Tribe) -> int:
+	var total := 0.0
+	for k in t.src:
+		total += t.src[k]
+	var net := total - t.population() - _leader_upkeep(t)
+	if net <= 0.05 or _morale_tier(t) < 2:
+		return -1
+	return int(ceil(maxf(0.0, t.growth_needed() - t.growth) / net))
+
+
+## About how many turns the camp's land feeds the people working it at today's pace (-1: it keeps up).
+func _land_turns(t: Tribe, h: Band) -> int:
+	var plan := _land_plan(h, _land_workers(t, h))
+	var take := 0.0
+	var stock := 0.0
+	var regen := 0.0
+	for hx in plan:
+		var tile: Dictionary = tiles[hx]
+		stock += tile.food
+		regen += (tile.food_max * REGEN_FOOD + 0.01) * (REGEN_RIVER if tile.river else 1.0)
+		for w in plan[hx]:
+			take += w[1]
+	var loss := take - regen
+	if loss <= 0.05:
+		return -1
+	return int(stock / loss)
+
+
+## One built structure as a card in the bottom strip: picture, name, what it gives and its workers.
+func _built_card(t: Tribe, id: String) -> Control:
+	var sd: Dictionary = GameData.STRUCTURES[id]
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(180, 0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.16, 0.13, 0.1)
+	sb.border_color = Color(1.0, 0.85, 0.4) if cv_flash.get(id, 0.0) > 0.0 else Color(0.45, 0.38, 0.28)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(6)
+	card.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	card.add_child(row)
+	var pic := Assets.texture("structure", "%s_%d" % [id, t.tier(id)])
+	if pic == null:
+		pic = Assets.texture("structure", id + "_1")
+	if pic:
+		var tr := TextureRect.new()
+		tr.texture = pic
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(48, 48)
+		row.add_child(tr)
+	else:  # no image: the drawn placeholder
+		var dc := Control.new()
+		dc.custom_minimum_size = Vector2(48, 48)
+		var tier := t.tier(id)
+		dc.draw.connect(func():
+			dc.draw_set_transform(Vector2(24, 40), 0.0, Vector2(0.4, 0.4))
+			Art.structure(dc, Vector2.ZERO, id, tier, 0.0, false)
+			dc.draw_set_transform(Vector2.ZERO))
+		row.add_child(dc)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	var nm := _small_label("%s %s" % [GameData.STRUCTURE_TIERS[id][t.tier(id) - 1], "★".repeat(t.tier(id))], 13, Color(1.0, 0.92, 0.65))
+	nm.autowrap_mode = TextServer.AUTOWRAP_OFF
+	col.add_child(nm)
+	var eff := _small_label(sd.base, 10, Color(0.75, 0.72, 0.64))
+	eff.custom_minimum_size = Vector2(118, 0)
+	col.add_child(eff)
+	card.tooltip_text = "%s\n%s" % [GameData.STRUCTURES[id].name, sd.base] + ("\n%s: %s" % [sd.role, sd.worker] if sd.slots > 0 else "")
+	if sd.slots > 0:
+		col.add_child(_worker_row("%s %d/%d" % [sd.role, t.camp_structures[id], t.slots(id)], func(d): _change_workers(id, d)))
+	return card
+
+
+## A label with − and + buttons beside it.
+func _worker_row(text: String, change: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var l := _small_label(text, 12, Color(0.92, 0.87, 0.78))
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	for d in [-1, 1]:
+		var b := Button.new()
+		b.text = "−" if d < 0 else "+"
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(26, 24)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(func(): change.call(d))
+		row.add_child(b)
+	return row
+
+
+func _refresh_built_strip(t: Tribe) -> void:
+	_clear(camp_built)
+	for id in GameData.STRUCTURE_ORDER:
 		if t.camp_structures.has(id):
-			var n := t.slots(id)
-			for i in n:
-				if p.distance_to(_cv_slot_pos(base, i, n)) < 13.0:
-					return {"type": "slot", "id": id, "i": i, "filled": i < t.camp_structures[id]}
-		if p.distance_to(base + Vector2(0, -12)) < 38.0:
-			return {"type": "struct", "id": id}
-	if _cv_pool_rect().has_point(p):
-		return {"type": "pool"}
-	return {}
-
-
-func _camp_view_input(event: InputEvent) -> void:
-	var t := player
-	var mb := event as InputEventMouseButton
-	var mm := event as InputEventMouseMotion
-	if mm:
-		cv_hover = _cv_hit(mm.position)
-		if not cv_drag.is_empty() and mm.position.distance_to(cv_press) > 5.0:
-			cv_dragging = true
-		_cv_hover_info()
-		return
-	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if mb.pressed:
-		cv_press = mb.position
-		cv_dragging = false
-		var hit := _cv_hit(mb.position)
-		if hit.get("type", "") == "slot" and hit.filled:
-			cv_drag = {"from": hit.id}
-		elif hit.get("type", "") == "pool" and _cv_pool_count() > 0:
-			cv_drag = {"from": "pool"}
-		else:
-			cv_drag = {}
-		return
-	# released
-	var target := _cv_hit(mb.position)
-	if cv_dragging and not cv_drag.is_empty():
-		var src: String = cv_drag.from
-		if target.get("type", "") == "slot" and not target.filled and target.id != src:
-			if src == "wonder":
-				t.wonder_workers -= 1
-			elif src != "pool":
-				t.camp_structures[src] -= 1
-			if target.id == "wonder":
-				if _struct_workers(t) < t.hearth().population and t.wonder_workers < 3:
-					t.wonder_workers += 1
-			elif _struct_workers(t) < t.hearth().population and t.camp_structures[target.id] < t.slots(target.id):
-				t.camp_structures[target.id] += 1
-			t.custom_workers = true
-		elif target.get("type", "") in ["pool", ""] and src != "pool":
-			if src == "wonder":
-				t.wonder_workers -= 1
-			else:
-				t.camp_structures[src] -= 1
-			t.custom_workers = true
-		_refresh()
-	elif not cv_dragging:
-		match target.get("type", ""):
-			"slot":
-				_change_workers(target.id, -1 if target.filled else 1)
-			"struct":
-				if not t.camp_structures.has(target.id):
-					_build_structure(target.id)
-	cv_drag = {}
-	cv_dragging = false
-
-
-func _cv_hover_info() -> void:
-	pass
-
-
-func _draw_camp_view() -> void:
-	var t := player
-	var h := t.hearth()
-	var ci := camp_view
-	var sz := camp_view.size
-	var time := Time.get_ticks_msec() / 1000.0
-	# ground: the trodden camp area grows with the camp level
-	ci.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.2, 0.26, 0.14))
-	var gc := Vector2(sz.x / 2.0, sz.y * 0.5)
-	var lvl0 := _camp_look(t)
-	var area: float = [0.62, 0.8, 1.0][lvl0]
-	for i in 5:
-		var r := (1.0 - i * 0.16) * area
-		var pts := PackedVector2Array()
-		for k in 40:
-			var a := TAU * k / 40.0
-			pts.append(gc + Vector2(cos(a) * sz.x * 0.46 * r, sin(a) * sz.y * 0.36 * r))
-		ci.draw_colored_polygon(pts, Color(0.32, 0.27, 0.17, 0.25))
-	if lvl0 >= 1:
-		# a trodden path ring
-		ci.draw_arc(gc, sz.x * 0.25 * area, 0, TAU, 64, Color(0.45, 0.38, 0.25, 0.5), 6.0)
-	var rng2 := RandomNumberGenerator.new()
-	rng2.seed = 7
-	for i in 60:
-		var p := Vector2(rng2.randf() * sz.x, rng2.randf() * (sz.y - 110))
-		ci.draw_line(p, p + Vector2(-3, -6), Color(0.3, 0.42, 0.2), 1.5)
-		ci.draw_line(p, p + Vector2(2, -7), Color(0.3, 0.42, 0.2), 1.5)
-	if h == null or not h.camped:
-		return
-	_draw_camp_progress(ci, sz)
-	_draw_camp_tents(ci, gc, sz, lvl0, h.population)
-	var pos := _cv_positions()
-	# wonder site
-	var wb: Vector2 = pos["wonder"]
+			camp_built.add_child(_built_card(t, id))
 	if not t.wonder.is_empty():
 		var wd: Dictionary = GameData.WONDERS[t.wonder.id]
-		Art.wonder(ci, wb + Vector2(0, -10), t.wonder.id, 1.6, time, t.wonder.progress / float(wd.work))
-		var nm2 := "%s (%d/%d)" % [wd.name, int(t.wonder.progress), wd.work]
-		var w2 := font.get_string_size(nm2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		ci.draw_string_outline(font, wb + Vector2(-w2 / 2.0, 30), nm2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
-		ci.draw_string(font, wb + Vector2(-w2 / 2.0, 30), nm2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.9, 0.5))
-		for i in 3:
-			var sp := _cv_slot_pos(wb, i, 3)
-			var hov: bool = cv_hover.get("type", "") == "slot" and cv_hover.get("id", "") == "wonder" and cv_hover.i == i
-			if i < t.wonder_workers:
-				ci.draw_circle(sp, 12.0, Color(0.15, 0.12, 0.1, 0.9))
-				Art.person(ci, sp + Vector2(0, 8), 1.3, t.color)
-				ci.draw_arc(sp, 12.0, 0, TAU, 20, Color(1, 0.85, 0.4, 0.9 if hov else 0.6), 2.0)
-			else:
-				ci.draw_circle(sp, 12.0, Color(0, 0, 0, 0.35))
-				for k in 10:
-					var a0 := TAU * k / 10.0
-					ci.draw_arc(sp, 12.0, a0, a0 + TAU / 20.0, 3, Color(1, 0.9, 0.5, 0.8 if hov else 0.5), 1.5)
-	else:
-		for wid in t.wonders:
-			if wonder_sites.has(wid) and Hex.distance(wonder_sites[wid].pos, h.pos) <= 1:
-				Art.wonder(ci, wb + Vector2(0, -10), wid, 1.6, time, 1.0)
-				var nm3: String = GameData.WONDERS[wid].name
-				var w3 := font.get_string_size(nm3, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-				ci.draw_string(font, wb + Vector2(-w3 / 2.0, 30), nm3, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.9, 0.5))
-				break
-	for id in GameData.STRUCTURE_ORDER:
-		if not pos.has(id):
-			continue
-		var base: Vector2 = pos[id]
-		var built := t.camp_structures.has(id)
-		var hovered: bool = cv_hover.get("id", "") == id and cv_hover.get("type", "") == "struct"
-		if hovered:
-			ci.draw_circle(base + Vector2(0, -12), 44.0, Color(1, 0.9, 0.5, 0.08))
-		Art.structure(ci, base, id, t.tier(id), time, not built)
-		if cv_flash.get(id, 0.0) > 0.0:
-			var k: float = cv_flash[id] / 1.4
-			for j in 10:
-				var a := TAU * j / 10.0 + time * 2.0
-				ci.draw_circle(base + Vector2(cos(a), sin(a) * 0.6) * (30.0 + 30.0 * (1.0 - k)) + Vector2(0, -16), 3.0 * k + 1.0, Color(1, 0.9, 0.4, k))
-		# name
-		var nm: String = GameData.STRUCTURE_TIERS[id][t.tier(id) - 1] if built else GameData.STRUCTURES[id].name
-		var col := Color(1, 0.92, 0.7) if built else Color(1, 1, 1, 0.35)
-		var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		ci.draw_string_outline(font, base + Vector2(-w / 2.0, 30), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
-		ci.draw_string(font, base + Vector2(-w / 2.0, 30), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
-		if not built:
-			var cost := _cost_text(_structure_cost(t, id))
-			var cw := font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			ci.draw_string(font, base + Vector2(-cw / 2.0, 44), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.85, 0.5, 0.8 if _afford(t, _structure_cost(t, id)) else 0.35))
-			continue
-		# slots
-		var n := t.slots(id)
-		for i in n:
-			var sp := _cv_slot_pos(base, i, n)
-			var filled: bool = i < t.camp_structures[id]
-			var hov: bool = cv_hover.get("type", "") == "slot" and cv_hover.id == id and cv_hover.i == i
-			if filled and not (cv_dragging and cv_drag.get("from", "") == id and i == t.camp_structures[id] - 1):
-				ci.draw_circle(sp, 12.0, Color(0.15, 0.12, 0.1, 0.9))
-				Art.person(ci, sp + Vector2(0, 8), 1.3, t.color)
-				ci.draw_arc(sp, 12.0, 0, TAU, 20, Color(1, 0.85, 0.4, 0.9 if hov else 0.6), 2.0)
-			else:
-				ci.draw_circle(sp, 12.0, Color(0, 0, 0, 0.35))
-				ci.draw_dashed_line(sp + Vector2(-12, 0), sp + Vector2(12, 0), Color(1, 1, 1, 0.0), 1.0)
-				for k in 10:
-					var a0 := TAU * k / 10.0
-					ci.draw_arc(sp, 12.0, a0, a0 + TAU / 20.0, 3, Color(1, 1, 1, 0.8 if hov else 0.45), 1.5)
-	# pool: people not in structures
-	var pr := _cv_pool_rect()
-	ci.draw_rect(pr, Color(0, 0, 0, 0.35))
-	ci.draw_rect(pr, Color(0.78, 0.62, 0.35, 0.5), false, 1.5)
-	var pool := _cv_pool_count()
-	var land := mini(pool, _land_slots(h.pos))
-	var idle := pool - land
-	if cv_dragging and cv_drag.get("from", "") == "pool":
-		pool -= 1
-	ci.draw_string(font, pr.position + Vector2(10, 18), "Working the land: %d    Idle: %d    (click an empty slot, or drag people into it)" % [land, idle], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.92, 0.87, 0.78))
-	for i in pool:
-		var p := pr.position + Vector2(24 + i * 30, 70)
-		var is_idle := i >= land
-		Art.person(ci, p, 1.6, t.color if not is_idle else t.color.darkened(0.4))
-		if is_idle:
-			ci.draw_string(font, p + Vector2(-4, -22), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.5, 0.45))
-	# the person being dragged
-	if cv_dragging and not cv_drag.is_empty():
-		var mp := camp_view.get_local_mouse_position()
-		Art.person(ci, mp + Vector2(0, 10), 1.7, t.color)
-
-
-## How grown the camp looks (0-2): by the equipment set up. Only for the camp screen's drawing.
-func _camp_look(t: Tribe) -> int:
-	var n := _equipment_count(t)
-	return 0 if n < 2 else (1 if n < 5 else 2)
-
-
-## Across the top of the camp screen: what the village still needs — the six Paleolithic technologies,
-## the people and the turns in camp.
-func _draw_camp_progress(ci: Control, sz: Vector2) -> void:
-	var t := player
-	var h := t.hearth()
-	var items: Array = []   # [label, fraction, colour]
-	for id in GameData.PALEO_TECHS:
-		var td: Dictionary = GameData.TECHS[id]
-		items.append([td.name, clampf(t.tech.get(id, 0.0) / GameData.TECH_COST, 0.0, 1.0), GameData.TECH_BRANCH_COLORS[td.branch]])
-	items.append(["%d / %d people" % [t.population(), FOUND_POP], clampf(float(t.population()) / FOUND_POP, 0.0, 1.0), Color(0.45, 0.8, 1.0)])
-	items.append(["%d / %d turns here" % [mini(t.camp_turns, FOUND_CAMP_TURNS), FOUND_CAMP_TURNS], clampf(float(t.camp_turns) / FOUND_CAMP_TURNS, 0.0, 1.0), Color(0.95, 0.75, 0.35)])
-	var x0 := sz.x * 0.08
-	var x1 := sz.x * 0.92
-	var y := 30.0
-	ci.draw_rect(Rect2(Vector2(x0 - 40, 4), Vector2(x1 - x0 + 80, 94)), Color(0, 0, 0, 0.35))
-	var n := items.size()
-	for i in n:
-		var px := lerpf(x0, x1, i / float(n - 1))
-		var f: float = items[i][1]
-		var col: Color = items[i][2]
-		var done := f >= 0.999
-		ci.draw_circle(Vector2(px, y), 13.0, col if done else Color(0.18, 0.16, 0.13))
-		if not done and f > 0.0:
-			ci.draw_arc(Vector2(px, y), 11.0, -PI / 2.0, -PI / 2.0 + TAU * f, 24, col, 4.0)
-		ci.draw_arc(Vector2(px, y), 13.0, 0, TAU, 24, Color(1, 0.92, 0.65) if done else Color(0.5, 0.45, 0.36), 2.0)
-		if done:
-			ci.draw_string(font, Vector2(px - 5, y + 5), "✓", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.1, 0.08, 0.05))
-		var nm: String = items[i][0]
-		var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var ly := y + (28.0 if i % 2 == 0 else 42.0)  # every other label one line lower, so long names don't collide
-		ci.draw_string(font, Vector2(px - w / 2.0, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.92, 0.7) if done else Color(0.7, 0.65, 0.56))
-	var why := _can_found_now(h) if h != null else ""
-	var need := "Ready: found the settlement [F]" if why == "" else "Permanent village — " + why
-	var nw := font.get_string_size(need, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	ci.draw_string(font, Vector2(sz.x / 2.0 - nw / 2.0, 90), need, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 1.0, 0.55) if why == "" else Color(0.85, 0.8, 0.7))
-
-
-## Tents for the people: more people, more tents; they get bigger as the camp level rises.
-func _draw_camp_tents(ci: Control, gc: Vector2, sz: Vector2, lvl: int, people: int) -> void:
-	var n := clampi(int(ceil(people / 2.0)), 1, 14)
-	var s: float = [2.2, 2.6, 3.0][lvl]
-	var rr: float = sz.x * 0.17 * [0.85, 1.0, 1.1][lvl]
-	var rng2 := RandomNumberGenerator.new()
-	rng2.seed = 99
-	var spots: Array = []
-	for i in n:
-		var a := PI * 0.15 + TAU * i / maxf(n, 6.0) + rng2.randf_range(-0.12, 0.12)
-		spots.append(gc + Vector2(cos(a) * rr * rng2.randf_range(0.85, 1.1), sin(a) * rr * 0.62 + 10))
-	spots.sort_custom(func(a, b): return a.y < b.y)
-	for p in spots:
-		ci.draw_set_transform(p, 0.0, Vector2(s, s))
-		Art.tent(ci, Vector2.ZERO, 1.0, player.color)
-		ci.draw_set_transform(Vector2.ZERO)
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(190, 0)
+		var col := VBoxContainer.new()
+		card.add_child(col)
+		col.add_child(_small_label("%s (wonder)" % wd.name, 13, Color(1.0, 0.85, 0.4)))
+		col.add_child(_small_label("%d / %d work · 1 + workers a turn" % [int(t.wonder.progress), wd.work], 10, Color(0.75, 0.72, 0.64)))
+		col.add_child(_worker_row("Workers %d/3" % t.wonder_workers, func(d): _change_workers("wonder", d)))
+		camp_built.add_child(card)
+	if camp_built.get_child_count() == 0:
+		camp_built.add_child(_small_label("Nothing built yet. Pick equipment from Build on the right.", 12, Color(0.7, 0.66, 0.58)))
 
 
 func _refresh_camp_screen() -> void:
@@ -396,82 +309,98 @@ func _refresh_camp_screen() -> void:
 	if h == null or not h.camped:
 		_close_camp()
 		return
+	camp_banner.text = "%s camp  ·  %d people" % [t.tribe_name, h.population]
+	var head_col := Color(0.85, 0.68, 0.38)
+	var note_col := Color(0.7, 0.66, 0.58)
 	_clear(camp_left)
-	camp_left.add_child(_small_label("THE CLAN'S CAMP", 13, Color(0.85, 0.68, 0.38)))
-	camp_left.add_child(_small_label("Camp  ·  %d people" % h.population, 20, Color(1.0, 0.88, 0.55)))
-	# what the village needs
-	camp_left.add_child(_small_label("Ready to settle: %d / %d technologies" % [t.paleo_known(), GameData.PALEO_TECHS.size()], 13))
-	camp_left.add_child(_bar(t.paleo_known(), GameData.PALEO_TECHS.size(), Color(0.85, 0.65, 0.3), "Learned: %s" % (", ".join(GameData.PALEO_TECHS.filter(func(id): return t.knows(id)).map(func(id): return GameData.TECHS[id].name)) if t.paleo_known() > 0 else "none yet")))
-	var nxt := _next_to_learn(t)
-	if nxt != "":
-		camp_left.add_child(_small_label(nxt, 11, Color(0.7, 0.85, 1.0)))
-	camp_left.add_child(HSeparator.new())
-	camp_left.add_child(_small_label("Growth", 13))
-	var has_camp := true
-	camp_left.add_child(_bar(t.growth, t.growth_needed(), Color(0.45, 0.8, 1.0), "%d / %d — next person" % [int(t.growth), int(t.growth_needed())]))
-	camp_left.add_child(_small_label("Morale", 13))
-	var mt: Dictionary = GameData.MORALE_TIERS[_morale_tier(t)]
-	camp_left.add_child(_bar(t.morale, 100.0, mt.color, "%s (%d) — %s" % [mt.name, int(t.morale), mt.desc]))
-	camp_left.add_child(HSeparator.new())
-	camp_left.add_child(_small_label("Food last turn", 13))
-	var fb := ""
+	# --- status: every number with what it means for the next decision
+	camp_left.add_child(_small_label("STATUS", 16, head_col))
 	var total := 0.0
+	var fb := ""
 	for k in t.src:
 		if t.src[k] >= 0.05:
 			fb += "+%.1f  %s\n" % [t.src[k], k]
 			total += t.src[k]
-	fb += "−%d  Eating\n" % t.population()
+	fb += "−%d  Eating" % t.population()
 	var lup := _leader_upkeep(t)
 	if lup > 0.0:
-		fb += "−%d  War Chiefs (upkeep)\n" % int(lup)
-	camp_left.add_child(_small_label(fb, 12))
-	var spend := t.population() + lup
-	camp_left.add_child(_small_label("Net: %+.1f   Store: %d / %d" % [total - spend, int(t.food), int(t.food_cap())], 13, Color(0.6, 1.0, 0.5) if total >= spend else Color(1.0, 0.5, 0.45)))
+		fb += "\n−%d  War Chiefs (upkeep)" % int(lup)
+	var net := total - t.population() - lup
+	var food_l := _small_label("Food  %+.1f a turn   ·   store %d / %d" % [net, int(t.food), int(t.food_cap())], 14, Color(0.6, 1.0, 0.5) if net >= 0.0 else Color(1.0, 0.5, 0.45))
+	food_l.mouse_filter = Control.MOUSE_FILTER_STOP
+	food_l.tooltip_text = "Food last turn:\n" + fb
+	camp_left.add_child(food_l)
+	var lt := _land_turns(t, h)
+	camp_left.add_child(_small_label("Land: keeps up with the gatherers" if lt < 0 else "Land: runs out in about %d turn%s at this pace" % [lt, "" if lt == 1 else "s"], 12, note_col if lt < 0 or lt > 12 else Color(1.0, 0.75, 0.4)))
+	var gt := _growth_turns(t)
+	var gl := _small_label("Growth  %d / %d   ·   %s" % [int(t.growth), int(t.growth_needed()), "next person in about %d turn%s" % [gt, "" if gt == 1 else "s"] if gt >= 0 else "not growing"], 13, Color(0.55, 0.85, 1.0))
+	gl.mouse_filter = Control.MOUSE_FILTER_STOP
+	gl.tooltip_text = "People are born while food is left over after eating and morale is at least Content."
+	camp_left.add_child(gl)
+	camp_left.add_child(_bar(t.growth, t.growth_needed(), Color(0.45, 0.8, 1.0), ""))
+	var mt: Dictionary = GameData.MORALE_TIERS[_morale_tier(t)]
+	var ml := _small_label("Morale  %s (%d)" % [mt.name, int(t.morale)], 13, mt.color)
+	ml.mouse_filter = Control.MOUSE_FILTER_STOP
+	ml.tooltip_text = mt.desc
+	camp_left.add_child(ml)
+	camp_left.add_child(_small_label("Production  %.1f work a turn" % _build_rate(t), 13, Color(1.0, 0.8, 0.5)))
+	# --- the village checklist
 	camp_left.add_child(HSeparator.new())
-	camp_left.add_child(_small_label("This camp teaches (knowledge per turn; hover for where it comes from)", 13))
-	var teach := _camp_teaches(t, h.pos, h.herds) if h != null else {}
+	camp_left.add_child(_small_label("READY TO SETTLE", 16, head_col))
+	var checks: Array = [
+		["%d / %d technologies" % [t.paleo_known(), GameData.PALEO_TECHS.size()], t.paleo_known() >= GameData.PALEO_TECHS.size()],
+		["%d / %d people" % [t.population(), FOUND_POP], t.population() >= FOUND_POP],
+		["%d / %d turns camped here" % [mini(t.camp_turns, FOUND_CAMP_TURNS), FOUND_CAMP_TURNS], t.camp_turns >= FOUND_CAMP_TURNS],
+	]
+	for c in checks:
+		camp_left.add_child(_small_label(("✓ " if c[1] else "✗ ") + c[0], 13, Color(0.6, 1.0, 0.55) if c[1] else Color(0.9, 0.85, 0.75)))
+	var learned: Array = GameData.PALEO_TECHS.filter(func(id): return t.knows(id)).map(func(id): return GameData.TECHS[id].name)
+	camp_left.add_child(_small_label("Learned: " + (", ".join(learned) if not learned.is_empty() else "none yet"), 11, note_col))
+	var nxt := _next_to_learn(t)
+	if nxt != "":
+		camp_left.add_child(_small_label(nxt, 11, Color(0.7, 0.85, 1.0)))
+	var found_why := _can_found_now(h)
+	camp_left.add_child(_small_label("Ready: found the settlement [F]" if found_why == "" else found_why, 12, Color(0.6, 1.0, 0.55) if found_why == "" else note_col))
+	# --- people: −/+ per role, or a focus that handles it
+	camp_left.add_child(HSeparator.new())
+	camp_left.add_child(_small_label("PEOPLE", 16, head_col))
+	var land := _land_workers(t, h)
+	var herders := int(ceil(h.herds / 3.0)) if h.herds > 0 else 0
+	var idle: int = _cv_pool_count() - mini(_cv_pool_count(), _land_slots(h.pos))
+	camp_left.add_child(_small_label("Gathering on the land: %d%s%s" % [land, ("   ·   herding: %d" % herders) if herders > 0 else "", ("   ·   idle: %d" % idle) if idle > 0 else ""], 13))
+	if not t.build_queue.is_empty():
+		camp_left.add_child(_worker_row("Builders %d/%d  (%.1f work a turn)" % [t.builders, MAX_BUILDERS, _build_rate(t)], func(d): _set_builders(d)))
+	camp_left.add_child(_small_label("In equipment: %d (the strip at the bottom)" % _struct_workers(t), 12, note_col))
+	camp_left.add_child(_small_label("Focus", 13))
+	var fr := HFlowContainer.new()
+	for f in GameData.FOCUSES:
+		var fbtn := Button.new()
+		fbtn.text = GameData.FOCUSES[f]
+		fbtn.toggle_mode = true
+		fbtn.button_pressed = f == t.focus and not t.custom_workers
+		fbtn.focus_mode = Control.FOCUS_NONE
+		fbtn.add_theme_font_size_override("font_size", 12)
+		fbtn.tooltip_text = "Let the camp place its people for %s. Changing anyone by hand switches to Custom." % GameData.FOCUSES[f].to_lower()
+		fbtn.pressed.connect(func(): _set_focus(f))
+		fr.add_child(fbtn)
+	camp_left.add_child(fr)
+	if t.custom_workers:
+		camp_left.add_child(_small_label("Custom: you placed people by hand. Pick a focus to hand it back.", 11, note_col))
+	# --- what the land teaches
+	camp_left.add_child(HSeparator.new())
+	camp_left.add_child(_small_label("THIS CAMP TEACHES", 16, head_col))
+	camp_left.add_child(_small_label("Knowledge per turn; hover for where it comes from.", 11, note_col))
+	var teach := _camp_teaches(t, h.pos, h.herds)
 	if teach.is_empty():
 		camp_left.add_child(_small_label("Nothing: this land teaches nothing new. Look for resources, rivers and places (Knowledge lens: 4).", 12, Color(0.65, 0.82, 1.0)))
 	else:
 		camp_left.add_child(_teaches_flow(t, h.pos, h.herds, 12, 8))
 	camp_left.add_child(HSeparator.new())
-	camp_left.add_child(_small_label("Land around the camp", 13))
-	var lv := Control.new()
-	lv.custom_minimum_size = Vector2(300, 250)
-	lv.mouse_filter = Control.MOUSE_FILTER_STOP
-	lv.draw.connect(func(): _draw_land_view(lv))
-	lv.gui_input.connect(func(ev): _land_view_input(lv, ev))
-	camp_left.add_child(lv)
-	camp_left.add_child(_small_label("Each hex: food per turn from the people working it, materials and what it teaches. People go where they get the most food; click a hex to lock it (🔒 = worked first), click again to free it. Hover for details.", 11, Color(0.7, 0.66, 0.58)))
+	camp_left.add_child(_small_label("The camp's 7 hexes are lit on the map: food per turn from the people working each, materials and worker places. Click a hex to lock it (worked first), the camp hex to free all locks. Y hides the numbers.", 11, note_col))
 	camp_left.add_child(_small_label(_land_materials_text(t, h), 11, Color(0.85, 0.8, 0.7)))
-	var fr := HBoxContainer.new()
-	var fl := _small_label("Focus:")
-	fl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fr.add_child(fl)
-	var opt := OptionButton.new()
-	opt.focus_mode = Control.FOCUS_NONE
-	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var i := 0
-	for f in GameData.FOCUSES:
-		opt.add_item(GameData.FOCUSES[f])
-		opt.set_item_metadata(i, f)
-		if f == t.focus:
-			opt.selected = i
-		i += 1
-	if t.custom_workers:
-		opt.add_item("Custom")
-		opt.set_item_metadata(i, "custom")
-		opt.selected = i
-	opt.item_selected.connect(func(idx):
-		var f: String = opt.get_item_metadata(idx)
-		if f != "custom":
-			_set_focus(f))
-	fr.add_child(opt)
-	camp_left.add_child(fr)
+	_refresh_built_strip(t)
 
 	_clear(camp_right)
-	var head_col := Color(0.85, 0.68, 0.38)
-	var note_col := Color(0.7, 0.66, 0.58)
 	# --- units
 	camp_right.add_child(_small_label("TRAIN", 16, head_col))
 	var tbox := VBoxContainer.new()
@@ -556,6 +485,13 @@ func _refresh_camp_screen() -> void:
 			pb.custom_minimum_size = Vector2(0, 6)
 			qcol.add_child(pb)
 			qrow.add_child(qcol)
+			if qi > 0:
+				var ub := Button.new()
+				ub.text = "▲"
+				ub.focus_mode = Control.FOCUS_NONE
+				ub.tooltip_text = "Build this earlier."
+				ub.pressed.connect(func(): _move_queue(qi))
+				qrow.add_child(ub)
 			var xb := Button.new()
 			xb.text = "✕"
 			xb.focus_mode = Control.FOCUS_NONE
@@ -667,7 +603,17 @@ func _refresh_camp_screen() -> void:
 		for id in locked:
 			var missing: Array = _structure_reqs(t, id).filter(func(x): return not x[1]).map(func(x): return x[0])
 			camp_right.add_child(_small_label("%s — needs %s" % [GameData.STRUCTURES[id].name, ", ".join(missing)], 11, Color(0.58, 0.55, 0.5)))
-	camp_view.queue_redraw()
+
+
+## Move an item of the build queue one step earlier (work already done stays with the item).
+func _move_queue(qi: int) -> void:
+	var q: Array = player.build_queue
+	if qi <= 0 or qi >= q.size():
+		return
+	var it = q[qi]
+	q[qi] = q[qi - 1]
+	q[qi - 1] = it
+	_refresh()
 
 
 func _bar(v: float, mx: float, col: Color, text: String) -> Control:
@@ -707,10 +653,6 @@ func _teaches_flow(t: Tribe, pos: Vector2i, herds: int, size: int, limit: int) -
 	return fl
 
 
-## The camp's land on the camp screen, Civ city-screen style: the 7 hexes with what each yields.
-const LAND_VIEW_CENTER := Vector2(150, 122)
-
-
 ## How many of the camp's people work the hexes now (after the equipment and the herders).
 func _land_workers(t: Tribe, h: Band) -> int:
 	var herders := int(ceil(h.herds / 3.0)) if h.herds > 0 else 0
@@ -737,7 +679,9 @@ func _hex_gives(t: Tribe, hx: Vector2i) -> Dictionary:
 	return {"mats": mats, "teach": teach}
 
 
-func _draw_land_view(ci: Control) -> void:
+## The camp's land drawn on the map while the camp screen is open, Civ city-screen style: food per
+## turn from the people working each hex, materials, resource, worker places and locks.
+func _draw_land_view(ci: CanvasItem) -> void:
 	var t := player
 	var h := t.hearth()
 	if h == null:
@@ -745,29 +689,16 @@ func _draw_land_view(ci: Control) -> void:
 	var plan := _land_plan(h, _land_workers(t, h))
 	for dh in Hex.in_range(Vector2i.ZERO, 1):
 		var hx: Vector2i = h.pos + dh
-		var c := LAND_VIEW_CENTER + Hex.to_pixel(dh)
+		var c := Hex.to_pixel(hx)
 		var pts := Hex.corners(c)
 		if not tiles.has(hx) or not _passable(hx):
-			ci.draw_colored_polygon(pts, Color(0.12, 0.24, 0.36) if tiles.has(hx) else Color(0.1, 0.1, 0.1))
-			pts.append(pts[0])
-			ci.draw_polyline(pts, Color(0, 0, 0, 0.5), 1.0)
 			continue
 		var tile: Dictionary = tiles[hx]
-		var gt := Art.ground_tex(tile.terrain)
-		if gt:
-			Art.textured_hex(ci, c, gt, Color(0.8, 0.8, 0.8), 1.0)
-		else:
-			ci.draw_colored_polygon(pts, GameData.TERRAIN[tile.terrain].color.darkened(0.15))
 		var worked: Array = plan.get(hx, [])
 		var locked := t.locked_land.has(hx)
 		var edge := pts.duplicate()
 		edge.append(edge[0])
 		ci.draw_polyline(edge, Color(1.0, 0.85, 0.4) if locked else (Color(1, 1, 1, 0.45) if not worked.is_empty() else Color(0, 0, 0, 0.45)), 2.5 if locked else 1.2)
-		var r: String = tile.get("res", "")
-		if r != "" and _res_known(t, r):
-			Art.resource(ci, c + Vector2(-2, 4), r, false)
-		elif tile.poi != "":
-			ci.draw_circle(c + Vector2(15, -14), 5, Color(1.0, 0.85, 0.45, 0.9))
 		# food per turn from the people working this hex
 		var food := 0.0
 		for w in worked:
@@ -807,30 +738,6 @@ func _draw_land_view(ci: Control) -> void:
 			ci.draw_arc(lp + Vector2(0, -1), 3.0, PI, TAU, 8, Color(1.0, 0.85, 0.4), 1.5)
 
 
-## Which hex of the land view is under a point (or a hex far away when none).
-func _land_view_hex(pos: Vector2) -> Vector2i:
-	var h := player.hearth()
-	if h == null:
-		return Vector2i(-9999, -9999)
-	var dh := Hex.from_pixel(pos - LAND_VIEW_CENTER)
-	if Hex.distance(dh, Vector2i.ZERO) > 1:
-		return Vector2i(-9999, -9999)
-	return h.pos + dh
-
-
-func _land_view_input(ci: Control, ev: InputEvent) -> void:
-	var hx := _land_view_hex(ev.position) if ev is InputEventMouse else Vector2i(-9999, -9999)
-	if ev is InputEventMouseMotion:
-		ci.tooltip_text = _land_hex_tip(hx)
-	elif ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-		if tiles.has(hx) and _passable(hx) and _hex_slots(hx) > 0:
-			_toggle_land_lock(hx)
-			_refresh_camp_screen()
-		elif player.locked_land.has(hx):
-			player.locked_land.erase(hx)
-			_refresh_camp_screen()
-
-
 ## Hover text for a hex of the land view.
 func _land_hex_tip(hx: Vector2i) -> String:
 	var t := player
@@ -863,6 +770,8 @@ func _land_hex_tip(hx: Vector2i) -> String:
 	if not gives.teach.is_empty():
 		lines.append("Teaches: " + _teaches_text(gives.teach, 4))
 	lines.append("Locked: worked first. Click to free it." if t.locked_land.has(hx) else "Click to lock: people work here first.")
+	if hx == h.pos and not t.locked_land.is_empty():
+		lines.append("Click the camp hex to free all locks.")
 	return "\n".join(lines)
 
 
@@ -1097,6 +1006,7 @@ func _rich(parent: Control) -> RichTextLabel:
 
 func _build_ui() -> void:
 	var ui := CanvasLayer.new()
+	ui_layer = ui
 	add_child(ui)
 	var theme := _make_theme()
 	minimap = Control.new()
@@ -2011,7 +1921,7 @@ func _open_overview() -> void:
 
 func _help_topics() -> Dictionary:
 	var d := {}
-	d["Controls"] = "[b]Map[/b]\nLeft-click: select a unit, or send the selected unit to a hex.\nDrag with the left or middle mouse button, WASD or the screen edge: move the map. Minimap: jump. Mouse wheel: zoom. Shift: faster animations.\n\n[b]Keys[/b]\nSpace: next unit / end turn · Tab: next unit · Q: centre on unit · C: make camp · B: break camp · X: split · Z: wait · R: rest (Clan) / fortify (units) · Shift+R: fortify until healed · E: auto explore · Y: tame · V: train scout · N: train warrior · F: found settlement · Enter: camp screen · T: civilization panel · O: overview · L: timeline · F1/H: help · Backspace: cancel route · Esc: menu"
+	d["Controls"] = "[b]Map[/b]\nLeft-click: select a unit, or send the selected unit to a hex.\nDrag with the left or middle mouse button, WASD or the screen edge: move the map. Minimap: jump. Mouse wheel: zoom. Shift: faster animations.\n\n[b]Keys[/b]\nSpace: next unit / end turn · Tab: next unit · Q: centre on unit · C: make camp · B: break camp · X: split · Z: wait · R: rest (Clan) / fortify (units) · Shift+R: fortify until healed · E: auto explore · Y: tame · V: train scout · N: train warrior · F: found settlement · Enter: camp screen (there Y hides the hex numbers) · T: civilization panel · O: overview · L: timeline · F1/H: help · Backspace: cancel route · Esc: menu"
 	var s := "Movement cost per hex. Crossing a river costs %d extra.\n" % RIVER_CROSSING
 	for k in GameData.TERRAIN:
 		var td: Dictionary = GameData.TERRAIN[k]
