@@ -2,6 +2,10 @@
 
 What has been built in the game, newest first. Rules are described in the game's `README.md`; design in the mechanic documents.
 
+## 7 Dec 2026
+- **One kind of food:** the land holds whole units of food instead of game and plants (grassland 8, forest 6, plains 5, hills 3, tundra 3, desert 1, rivers +2); the camp only gathers, game comes from Hunters. The kind only decides heritage (Bison Range Martial, fish Riverfolk, Horse Pasture Pastoral, else Agrarian). One food icon per unit on the map. Regrowth 5.5 % a turn. Hunting Blind now helps Hunters near the camp (+15 % hunt success). Hunting & Tracking learned a bit more from camp life and plains/tundra so rivals still learn it. Rivals found around turns 50–68 in headless runs.
+- **Tests in the repo:** `tests/` holds the headless and screenshot test scripts (pacing, depletion, site picker, borders, knowledge screen).
+
 ## 5 Dec 2026
 - **GitHub:** the project is in the private repo Zumozado/Embers-To-Stars with `.gitignore`, `CLAUDE.md` (standing wishes, code layout, testing) and the design docs under `docs/`.
 - **Camps run out of food:** land regrowth lowered (game 2 %, plants 4.5 % of the maximum a turn, ×1.3 by a river; was 4 % / 6 %, ×1.5). A good camp of about 10 people now runs short after roughly 10–25 turns, 5 people can mostly stay; poor land much faster. Before, good land never ran out.

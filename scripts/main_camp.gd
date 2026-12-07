@@ -886,61 +886,57 @@ func _afford(t: Tribe, cost: Dictionary) -> bool:
 
 ## Worker places on one hex: up to 2; depleted land feeds fewer, empty land none.
 func _hex_slots(h: Vector2i) -> int:
-	var tile: Dictionary = tiles[h]
-	var food: float = tile.game + tile.plants
+	var food: float = tiles[h].food
 	return 0 if food < 0.5 else clampi(int(ceil(food / 3.0)), 1, 2)
 
 
-## Food a worker gets for a unit of game (hunting) and a unit of plants (gathering) at this camp.
-func _land_mults(t: Tribe, b: Band) -> Array:
-	var main := b.hearth and t == player
+## Food a worker gets for a unit taken from the land at this camp (one kind of food since 7 Dec).
+func _land_mult(t: Tribe, _b: Band) -> float:
 	var craft := 1.15 if t.lv("craft") >= 2 else 1.0
-	var hunt_mult := 2.0 * craft * (1.15 if main and t.camp_structures.has("blind") else 1.0)
-	var gath_mult := 1.5 * craft * (1.2 if t.lv("agrarian") >= 1 else 1.0) * (1.2 if t.belief == "earth_mother" else 1.0)
-	gath_mult *= [1.0, 1.0, 1.2, 0.6][_season()]
-	return [hunt_mult, gath_mult]
+	var m := FOOD_MULT * craft * (1.2 if t.lv("agrarian") >= 1 else 1.0) * (1.2 if t.belief == "earth_mother" else 1.0)
+	return m * [1.0, 1.0, 1.2, 0.6][_season()]
+
+
+## The heritage a unit of food from hex h builds: a resource's own (hunting grounds Martial, fish Riverfolk,
+## horses Pastoral), otherwise gathering (Agrarian).
+func _food_heritage(h: Vector2i) -> String:
+	var r: String = tiles[h].get("res", "")
+	if r != "" and GameData.RESOURCES[r].has("herit"):
+		return GameData.RESOURCES[r].herit
+	return "agrarian"
 
 
 ## Which hexes the land workers work: hexes the player locked come first (in the order they were locked),
-## then each worker goes where the next worker gets the most food. A worker hunts or gathers, whichever
-## gives more (weighted by the people's habits), and takes up to one unit of game or plants from the hex.
-## Returns hex -> Array of [kind ("game"/"plants"), take, food]. Nothing is changed on the map.
+## then each worker goes where the next worker gets the most food, taking up to one unit of food from the hex.
+## Returns hex -> Array of ["food", take, food]. Nothing is changed on the map.
 func _land_plan(b: Band, workers: int) -> Dictionary:
 	var t: Tribe = b.tribe
-	var mults := _land_mults(t, b)
-	var left := {}   # hex -> [game, plants, free slots]
+	var mult := _land_mult(t, b)
+	var left := {}   # hex -> [food, free slots]
 	for h in _camp_area(b.pos):
 		if tiles.has(h) and _passable(h):
-			left[h] = [float(tiles[h].game), float(tiles[h].plants), _hex_slots(h)]
+			left[h] = [float(tiles[h].food), _hex_slots(h)]
 	var plan := {}
-	var pick := func(h: Vector2i) -> Array:
-		var g: float = left[h][0]
-		var p: float = left[h][1]
-		var hv: float = minf(1.0, g) * mults[0]
-		var gv: float = minf(1.0, p) * mults[1]
-		if hv * t.bias.hunt >= gv * t.bias.gather and g > 0.0:
-			return ["game", minf(1.0, g), hv]
-		return ["plants", minf(1.0, p), gv]
 	var put := func(h: Vector2i) -> void:
-		var w: Array = pick.call(h)
-		left[h][0 if w[0] == "game" else 1] -= w[1]
-		left[h][2] -= 1
+		var take: float = minf(1.0, left[h][0])
+		left[h][0] -= take
+		left[h][1] -= 1
 		if not plan.has(h):
 			plan[h] = []
-		plan[h].append(w)
+		plan[h].append(["food", take, take * mult])
 	var n := workers
 	if t == player:
 		for h in t.locked_land:
-			while n > 0 and left.has(h) and left[h][2] > 0:
+			while n > 0 and left.has(h) and left[h][1] > 0:
 				put.call(h)
 				n -= 1
 	while n > 0:
 		var best := Vector2i(-9999, -9999)
 		var bv := -1.0
 		for h in left:
-			if left[h][2] <= 0:
+			if left[h][1] <= 0:
 				continue
-			var v: float = pick.call(h)[2]
+			var v: float = minf(1.0, left[h][0])
 			if v > bv:
 				bv = v
 				best = h
@@ -974,32 +970,21 @@ func _camp_work(b: Band) -> int:
 	var rest := land - herders
 	var morale_mult: float = GameData.MORALE_TIERS[_morale_tier(t)].work
 	var plan := _land_plan(b, rest)
-	var hunters := 0
 	var gatherers := 0
-	var hfood := 0.0
-	var gfood := 0.0
-	var htake := 0.0
-	var gtake := 0.0
+	var food := 0.0
 	for h in plan:
+		var dom := _food_heritage(h)
 		for w in plan[h]:
-			tiles[h][w[0]] = maxf(0.0, tiles[h][w[0]] - w[1])
-			if w[0] == "game":
-				hunters += 1
-				htake += w[1]
-				hfood += w[2]
-			else:
-				gatherers += 1
-				gtake += w[1]
-				gfood += w[2]
-	var food := hfood + gfood
-	t.heritage["martial"] += htake * 0.8
-	t.heritage["agrarian"] += gtake * 0.8
+			tiles[h].food = maxf(0.0, tiles[h].food - w[1])
+			gatherers += 1
+			food += w[2]
+			t.heritage[dom] += w[1] * 0.8
 	if herders > 0:
 		food += b.herds * 1.2
 		t.heritage["pastoral"] += b.herds * 0.6
-		var pl := _sum(area, "plants")
+		var pl := _sum(area, "food")
 		var graze := minf(b.herds * 0.4, pl)
-		_deplete(area, "plants", graze, pl)
+		_deplete(area, "food", graze, pl)
 		if graze >= b.herds * 0.3 and rng.randf() < (0.55 if t.lv("pastoral") >= 3 else 0.35) + (0.15 if t.belief == "totems" else 0.0):
 			b.herds += 1
 	# Materials from the land around the camp
@@ -1020,11 +1005,10 @@ func _camp_work(b: Band) -> int:
 	if t.knows("foraging") and _near_river(b.pos):
 		food += 2.0
 	t.income += food * morale_mult
-	t.src["Hunting"] = t.src.get("Hunting", 0.0) + hfood * morale_mult
-	t.src["Gathering"] = t.src.get("Gathering", 0.0) + gfood * morale_mult
+	t.src["Gathering"] = t.src.get("Gathering", 0.0) + (food - b.herds * 1.2 if herders > 0 else food) * morale_mult
 	if herders > 0:
 		t.src["Herding"] = t.src.get("Herding", 0.0) + b.herds * 1.2 * morale_mult
-	b.roles = {"hunters": hunters, "gatherers": gatherers, "herders": herders, "unemployed": unemployed, "slots": slots, "food": food * morale_mult}
+	b.roles = {"gatherers": gatherers, "herders": herders, "unemployed": unemployed, "slots": slots, "food": food * morale_mult}
 	return unemployed
 
 
@@ -1052,6 +1036,7 @@ func _camp_structures_turn(t: Tribe, h: Band, quarrel: bool) -> void:
 		sfood += 1.0
 	_riverfolk_turn(t, h, water)
 	sfood += 3.0 * _workers_at(t, "blind") * t.tier_mult("blind")
+	t.heritage["martial"] += 0.3 * _workers_at(t, "blind")  # trappers: small game
 	if cs.has("grinding"):
 		# Grinding Stones: +1 food per Wild Wheat or Wild Grain in the camp's land, +2 per Grinder
 		var grain := 0
@@ -1391,11 +1376,9 @@ func _upkeep(t: Tribe) -> void:
 		else:
 			# Foraging on the move: only the current hex, and less efficiently.
 			var tile: Dictionary = tiles[b.pos]
-			var avail: float = tile.game + tile.plants
+			var avail: float = tile.food
 			var take := minf(b.population * 0.5, avail)
-			if avail > 0.0:
-				tile.game -= take * tile.game / avail
-				tile.plants -= take * tile.plants / avail
+			tile.food -= take
 			var fmult := 1.2
 			t.income += take * fmult
 			t.src["Foraging"] = t.src.get("Foraging", 0.0) + take * fmult
@@ -1520,10 +1503,8 @@ func _regen() -> void:
 		var season := _season()
 		if boosted.has(h):
 			rate *= boosted[h]
-		var grate := rate * (1.3 if season == 0 else 1.0)
-		var prate := rate * (1.3 if season == 1 else (0.0 if season == 3 else 1.0))
-		tile.game = minf(tile.game_max, tile.game + (tile.game_max * REGEN_GAME + 0.01) * grate)
-		tile.plants = minf(tile.plants_max, tile.plants + (tile.plants_max * REGEN_PLANTS + 0.01) * prate)
+		var srate: float = [1.2, 1.3, 1.0, 0.2][season]  # spring and summer regrow fastest, winter hardly at all
+		tile.food = minf(tile.food_max, tile.food + (tile.food_max * REGEN_FOOD + 0.01) * rate * srate)
 
 
 func _respawn() -> void:

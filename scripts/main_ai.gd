@@ -5,9 +5,8 @@ extends "res://scripts/main_camp.gd"
 
 func _best_income(b: Band, pos: Vector2i) -> float:
 	var area := _camp_area(pos)
-	var hunt := minf(b.population, _sum(area, "game")) * 2.0
-	var gather := minf(b.population, _sum(area, "plants")) * 1.5
-	return maxf(maxf(hunt, gather), b.herds * 1.2)
+	var gather := minf(b.population, _sum(area, "food")) * FOOD_MULT
+	return maxf(gather, b.herds * 1.2)
 
 
 func _ai_turn(t: Tribe) -> void:

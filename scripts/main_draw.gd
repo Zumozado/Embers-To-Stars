@@ -766,7 +766,7 @@ func _draw_map_icons() -> void:
 			else:
 				Art.unknown_resource(ci, c, font, dim)  # something is there, but your people can't tell what yet
 		if nums and GameData.TERRAIN[t.terrain].passable:
-			Art.yields(ci, c, t.game, t.plants, font, dim)
+			Art.yields(ci, c, t.food, font, dim)
 
 
 ## River mouths, drawn above the coast layer: the last stretch of each river that reaches
@@ -1038,9 +1038,9 @@ func _draw() -> void:
 		var dim := not visible_tiles.has(h)
 		if not (ground_ok and t.terrain != "water"):  # land is drawn by the ground shader when it can
 			Art.terrain(self, h, t.terrain, c, dim, t.terrain == "water" and _is_shallow(h))
-		var cap: float = t.game_max + t.plants_max
+		var cap: float = t.food_max
 		if cap > 0.0:
-			var left: float = (t.game + t.plants) / cap
+			var left: float = t.food / cap
 			if left < 0.6:
 				Art.depleted(self, h, c, 1.0 - left / 0.6)
 		if t.terrain != "water" and not ground_ok:

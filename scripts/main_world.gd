@@ -62,8 +62,7 @@ func _generate_map() -> void:
 			var td: Dictionary = GameData.TERRAIN[terrain]
 			tiles[h] = {
 				"terrain": terrain,
-				"game": td.game, "game_max": td.game,
-				"plants": td.plants, "plants_max": td.plants,
+				"food": float(td.food), "food_max": float(td.food),
 				"poi": "", "poi_used": false, "curio": "", "explored": false,
 				"elev": e, "river": false, "mat": "", "res": "",
 			}
@@ -78,9 +77,9 @@ func _generate_map() -> void:
 		var p: Dictionary = GameData.POI[id]
 		_scatter(keys, int(round(p.count * scale)), p.terrains, func(t: Dictionary):
 			t.poi = id
-			if p.has("plant_mult"):
-				t.plants_max *= p.plant_mult
-				t.plants = t.plants_max)
+			if p.has("food_add"):
+				t.food_max += p.food_add
+				t.food = t.food_max)
 	for id in GameData.NATURAL_WONDERS:
 		_place_natural_wonder(id)
 	_place_resources(scale)
@@ -179,10 +178,8 @@ func _generate_rivers() -> void:
 				if tiles[hh].terrain != "water" and tiles[hh].terrain != "mountain" and not tiles[hh].river:
 					tiles[hh].river = true
 					# Fertile river land
-					tiles[hh].game_max *= 1.3
-					tiles[hh].game = tiles[hh].game_max
-					tiles[hh].plants_max *= 1.5
-					tiles[hh].plants = tiles[hh].plants_max
+					tiles[hh].food_max += RIVER_FOOD
+					tiles[hh].food = tiles[hh].food_max
 
 
 func _ekey(a: Vector2i, b: Vector2i) -> Vector4i:
@@ -263,10 +260,8 @@ func _set_res(h: Vector2i, id: String) -> void:
 	var t: Dictionary = tiles[h]
 	var rd: Dictionary = GameData.RESOURCES[id]
 	t.res = id
-	t.game_max += rd.get("game", 0.0)
-	t.plants_max += rd.get("plants", 0.0)
-	t.game = t.game_max
-	t.plants = t.plants_max
+	t.food_max += rd.get("food", 0)
+	t.food = t.food_max
 
 
 func _place_natural_wonder(id: String) -> void:
@@ -902,7 +897,7 @@ func _camp_area(pos: Vector2i) -> Array[Vector2i]:
 func _area_score(pos: Vector2i) -> float:
 	var s := 0.0
 	for t in _camp_area(pos):
-		s += tiles[t].game * 2.0 + tiles[t].plants * 1.5
+		s += tiles[t].food * FOOD_MULT
 	return s
 
 

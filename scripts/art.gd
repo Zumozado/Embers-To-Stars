@@ -476,26 +476,19 @@ static func resource_pips(ci: CanvasItem, c: Vector2, tile: Dictionary) -> void:
 	var y := c.y + 22 * s
 	var bw := 30 * s
 	var x := c.x - bw / 2
-	if tile.game_max > 0.0:
+	if tile.food_max > 0.0:
 		ci.draw_rect(Rect2(x - 1, y - 1, bw + 2, 5 * s + 2), Color(0, 0, 0, 0.55))
-		ci.draw_rect(Rect2(x, y, bw * tile.game / tile.game_max, 5 * s), Color(0.9, 0.35, 0.25))
-	if tile.plants_max > 0.0:
-		y += 7 * s
-		ci.draw_rect(Rect2(x - 1, y - 1, bw + 2, 5 * s + 2), Color(0, 0, 0, 0.55))
-		ci.draw_rect(Rect2(x, y, bw * tile.plants / tile.plants_max, 5 * s), Color(0.4, 0.9, 0.35))
+		ci.draw_rect(Rect2(x, y, bw * tile.food / tile.food_max, 5 * s), Color(0.4, 0.9, 0.35))
 
 
-## Food on a hex: game (red) and plants (green) with numbers, always visible.
-static func yields(ci: CanvasItem, c: Vector2, game: float, plants: float, font: Font, dim: bool) -> void:
-	# Civ style: 1-4 small icons per kind (game food, plant food), one icon and a number from 5 up. No plate.
+## Food on a hex, always visible: one icon per whole unit of food left (one kind of food since 7 Dec).
+static func yields(ci: CanvasItem, c: Vector2, food: float, font: Font, dim: bool) -> void:
+	# Civ style: 1-4 small icons, one icon and a number from 5 up. No plate.
 	var s := Hex.SIZE / 40.0
 	var groups := []
-	var g := int(roundf(game))
-	var p := int(roundf(plants))
-	if g > 0:
-		groups.append(["food_game", g, Color(0.95, 0.4, 0.3)])
+	var p := int(floorf(food + 0.001))
 	if p > 0:
-		groups.append(["food_plants", p, Color(0.45, 0.9, 0.35)])
+		groups.append(["food", p, Color(0.45, 0.9, 0.35)])
 	if groups.is_empty():
 		return
 	var icon := 11.0 * s

@@ -1,4 +1,4 @@
-# Nomad phase — heritage (updated 4 Dec 2026)
+# Nomad phase — heritage (updated 7 Dec 2026)
 
 Heritage is the nomad age's progress: seven domains that collect points from what the people do. **Heritage ends after phase 1** — it exists to give a relevant bonus going into phase 2, not as a meter that lives on (so minister bonuses never involve heritage). Data: `HERITAGE`, `LEVELS`, `LEVEL_BONUS` in `scripts/game_data.gd`.
 
@@ -7,15 +7,15 @@ Four levels per domain, at **25, 60, 120 and 200** points.
 
 | Domain | Grows from | Level 1 | Level 2 | Level 3 | Level 4 |
 |---|---|---|---|---|---|
-| **Martial** | hunting, fighting | +10 % hunt success | Hunts wound 25 % less | +1 strength for all bands | Big prey gives +50 % food |
-| **Pastoral** | herding, taming | +15 % taming chance | Herds don't slow bands | Herds grow faster | Wolves rarely take herds |
-| **Agrarian** | gathering | +20 % food from gathering | Land regrows faster around camps | Curiosities give double food | Tribe grows faster |
+| **Martial** | Hunters' kills, fighting, food gathered from Bison Range, trappers | +10 % hunt success | Hunts wound 25 % less | +1 strength for all bands | Big prey gives +50 % food |
+| **Pastoral** | herding, taming, food gathered from Horse Pasture | +15 % taming chance | Herds don't slow bands | Herds grow faster | Wolves rarely take herds |
+| **Agrarian** | gathering (all food from the land not counted elsewhere) | +20 % food from gathering | Land regrows faster around camps | Curiosities give double food | Tribe grows faster |
 | **Wayfinding** | exploring | +1 vision | +1 movement | Hills cost 1 less | Forest costs 1 less |
 | **Riverfolk** | fishing and water | +25 % food from Fishing Nets; +1 food a turn for a camp by water | Rivers cost only +1 to cross | River and shore hexes cost 1 movement | Canoes can be built at a camp by water |
 | **Spiritual** | sacred places | Wounds heal faster | +50 % heritage from points of interest | Wolves avoid your camps | More births in camp |
 | **Craft** | toolmaking | +1 strength when hunting | Camp work +15 % | Food store +25 % | Failed hunts never kill outright |
 
-Level bonuses apply **during the nomad age only**. Riverfolk (added 28 Nov) is the nomad age's water heritage and grows into **Seafaring** in later ages; it grows from a camp by water (+0.3/turn), each fisher (+0.5), each known Salmon Run or Shellfish Beds in the camp's area (+0.6) and events (The Flood, The Great Fish Run, A Whale on the Shore). Constants `RIVERFOLK_CAMP`, `RIVERFOLK_FISHER`, `RIVERFOLK_FISH_RES` (`main_state.gd`).
+Level bonuses apply **during the nomad age only**. Riverfolk (added 28 Nov) is the nomad age's water heritage and grows into **Seafaring** in later ages; it grows from a camp by water (+0.3/turn), food gathered from Salmon Run and Shellfish Beds (since 7 Dec), each fisher (+0.5), each known Salmon Run or Shellfish Beds in the camp's area (+0.6) and events (The Flood, The Great Fish Run, A Whale on the Shore). Constants `RIVERFOLK_CAMP`, `RIVERFOLK_FISHER`, `RIVERFOLK_FISH_RES` (`main_state.gd`).
 
 ## What heritage also gives
 - **Hidden resources:** Wild Wheat (Agrarian 2), Obsidian (Craft 2), Copper (Craft 3), Salt (Wayfinding 1), Healing Herbs (Spiritual 1), Horse Pasture (Pastoral 2).

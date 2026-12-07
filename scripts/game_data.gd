@@ -4,14 +4,14 @@ extends RefCounted
 ## (Later this moves to JSON / Resource files.)
 
 const TERRAIN := {
-	"water": {"name": "Water", "color": Color(0.05, 0.27, 0.33), "passable": false, "game": 0.0, "plants": 0.0, "cost": 1},
-	"mountain": {"name": "Mountains", "color": Color(0.45, 0.42, 0.40), "passable": false, "game": 0.0, "plants": 0.0, "cost": 1},
-	"grassland": {"name": "Grassland", "color": Color(0.45, 0.68, 0.30), "passable": true, "game": 1.5, "plants": 6.5, "cost": 1},
-	"plains": {"name": "Plains", "color": Color(0.72, 0.70, 0.38), "passable": true, "game": 6.0, "plants": 1.2, "cost": 1},
-	"forest": {"name": "Forest", "color": Color(0.20, 0.45, 0.22), "passable": true, "game": 4.0, "plants": 4.0, "cost": 2},
-	"hills": {"name": "Hills", "color": Color(0.55, 0.50, 0.32), "passable": true, "game": 2.5, "plants": 1.5, "cost": 3},
-	"desert": {"name": "Desert", "color": Color(0.86, 0.78, 0.52), "passable": true, "game": 0.8, "plants": 0.5, "cost": 2},
-	"tundra": {"name": "Tundra", "color": Color(0.68, 0.72, 0.70), "passable": true, "game": 4.5, "plants": 0.4, "cost": 1},
+	"water": {"name": "Water", "color": Color(0.05, 0.27, 0.33), "passable": false, "food": 0, "cost": 1},
+	"mountain": {"name": "Mountains", "color": Color(0.45, 0.42, 0.40), "passable": false, "food": 0, "cost": 1},
+	"grassland": {"name": "Grassland", "color": Color(0.45, 0.68, 0.30), "passable": true, "food": 8, "cost": 1},
+	"plains": {"name": "Plains", "color": Color(0.72, 0.70, 0.38), "passable": true, "food": 5, "cost": 1},
+	"forest": {"name": "Forest", "color": Color(0.20, 0.45, 0.22), "passable": true, "food": 6, "cost": 2},
+	"hills": {"name": "Hills", "color": Color(0.55, 0.50, 0.32), "passable": true, "food": 3, "cost": 3},
+	"desert": {"name": "Desert", "color": Color(0.86, 0.78, 0.52), "passable": true, "food": 1, "cost": 2},
+	"tundra": {"name": "Tundra", "color": Color(0.68, 0.72, 0.70), "passable": true, "food": 3, "cost": 1},
 }
 
 ## Points of interest. One-time bonus goes to the first band that comes within 1 hex.
@@ -30,7 +30,7 @@ const POI := {
 		"pop": 1, "heritage": "spiritual", "amount": 3.0,
 		"desc": "+1 Population and +3 Spiritual when found."},
 	"grain": {"name": "Wild Grain Fields", "symbol": "*", "color": Color(1.0, 0.9, 0.3), "terrains": ["grassland", "plains"], "count": 3,
-		"plant_mult": 2.5, "heritage": "agrarian", "amount": 6.0,
+		"food_add": 4, "heritage": "agrarian", "amount": 6.0,
 		"desc": "Lots of edible plants on this hex. +6 Agrarian when found."},
 }
 
@@ -61,7 +61,7 @@ const SITE_POI := {
 const SITE_WONDER := {"faith": 2.0, "science": 2.0}
 const SITE_CATS := ["food", "production", "science", "faith"]
 const SITE_CAT_NAMES := {"food": "Food", "production": "Production", "science": "Science", "faith": "Faith"}
-const SITE_CAT_ICONS := {"food": "food_plants", "production": "production", "science": "science", "faith": "faith"}
+const SITE_CAT_ICONS := {"food": "food", "production": "production", "science": "science", "faith": "faith"}
 
 ## Map resources, Civilization-style: permanent deposits that make some places far better to settle than others.
 ## kind: food (more game/plants on the hex), material (a camp within 1 hex gathers it every turn),
@@ -70,15 +70,15 @@ const SITE_CAT_ICONS := {"food": "food_plants", "production": "production", "sci
 ## city = what the village gets from the hex when it lies within its lands (2 hexes).
 const RESOURCES := {
 	"bison_range": {"name": "Bison Range", "kind": "food", "color": Color(0.75, 0.5, 0.3), "terrains": ["grassland", "plains"], "count": 7, "cluster": 2,
-		"game": 4.0, "city": {"food": 2}, "desc": "Rich grazing that draws the herds: +4 game. Village: +2 food."},
+		"food": 3, "herit": "martial", "city": {"food": 2}, "desc": "Rich grazing that draws the herds: +3 food (hunting: Martial heritage). Village: +2 food."},
 	"salmon_run": {"name": "Salmon Run", "kind": "food", "color": Color(0.95, 0.55, 0.5), "river": true, "count": 6, "cluster": 2,
-		"game": 5.0, "city": {"food": 2}, "desc": "Fish crowd the river each year: +5 game. Village: +2 food."},
+		"food": 4, "herit": "riverfolk", "city": {"food": 2}, "desc": "Fish crowd the river each year: +4 food (fishing: Riverfolk heritage). Village: +2 food."},
 	"shellfish": {"name": "Shellfish Beds", "kind": "food", "color": Color(0.9, 0.85, 0.75), "coast": true, "count": 6, "cluster": 2,
-		"game": 2.0, "plants": 2.0, "city": {"food": 2}, "desc": "Mussels and clams on the shore: +2 game, +2 plants. Village: +2 food."},
+		"food": 3, "herit": "riverfolk", "city": {"food": 2}, "desc": "Mussels and clams on the shore: +3 food (Riverfolk heritage). Village: +2 food."},
 	"berry_thicket": {"name": "Berry Thicket", "kind": "food", "color": Color(0.75, 0.3, 0.6), "terrains": ["forest", "grassland"], "count": 6, "cluster": 2,
-		"plants": 3.0, "city": {"food": 1}, "desc": "Bushes heavy with fruit: +3 plants. Village: +1 food."},
+		"food": 3, "city": {"food": 1}, "desc": "Bushes heavy with fruit: +3 food. Village: +1 food."},
 	"wild_wheat": {"name": "Wild Wheat", "kind": "food", "color": Color(1.0, 0.88, 0.35), "terrains": ["grassland", "plains"], "count": 5, "cluster": 3,
-		"plants": 4.0, "reveal": ["agrarian", 2], "city": {"food": 3}, "desc": "Wild grain that can be sown: +4 plants. Village: +3 food, the seed of farming."},
+		"food": 4, "reveal": ["agrarian", 2], "city": {"food": 3}, "desc": "Wild grain that can be sown: +4 food. Village: +3 food, the seed of farming."},
 	"timber": {"name": "Old Timber", "kind": "material", "mat": "wood", "color": Color(0.55, 0.36, 0.18), "terrains": ["forest"], "count": 7, "cluster": 2,
 		"amount": 1, "city": {"production": 1}, "desc": "Tall straight trees: a camp within 1 hex gathers +1 wood per turn. Village: +1 production."},
 	"reed_bed": {"name": "Reed Bed", "kind": "material", "mat": "fiber", "color": Color(0.85, 0.85, 0.45), "river": true, "count": 6, "cluster": 2,
@@ -102,7 +102,7 @@ const RESOURCES := {
 	"healing_herbs": {"name": "Healing Herbs", "kind": "special", "color": Color(0.5, 0.95, 0.6), "terrains": ["forest", "hills", "grassland"], "count": 4, "cluster": 1,
 		"heal": 5.0, "reveal": ["spiritual", 1], "city": {"health": 1}, "desc": "Plants that soothe wounds: units in a camp within 1 hex heal +5 per turn. Village: +1 health."},
 	"horse_pasture": {"name": "Horse Pasture", "kind": "special", "color": Color(0.8, 0.65, 0.45), "terrains": ["grassland", "plains"], "count": 3, "cluster": 1,
-		"game": 2.0, "reveal": ["pastoral", 2], "city": {"food": 1, "production": 1}, "desc": "Where wild horses gather: +2 game. Village: +1 food, +1 production, horses later."},
+		"food": 2, "herit": "pastoral", "reveal": ["pastoral", 2], "city": {"food": 1, "production": 1}, "desc": "Where wild horses gather: +2 food (Pastoral heritage). Village: +1 food, +1 production, horses later."},
 }
 const RESOURCE_ORDER := ["bison_range", "salmon_run", "shellfish", "berry_thicket", "wild_wheat", "timber", "reed_bed", "flint_bed", "ochre_pit", "clay_bank", "obsidian", "copper", "salt", "amber", "shells", "healing_herbs", "horse_pasture"]
 const VILLAGE_RADIUS := 2
@@ -192,7 +192,7 @@ const STRUCTURES := {
 	"medicine": {"name": "Medicine Pouch", "cost": {"fiber": 5}, "portable": true, "slots": 1, "role": "Healer", "base": "+5 healing", "worker": "+15 healing, fewer deaths from wounds", "focus": "food"},
 	"drum": {"name": "Ritual Drum", "cost": {"hide": 5, "wood": 5}, "portable": true, "slots": 1, "role": "Drummer", "base": "+1 Spiritual per turn", "worker": "+3 Spiritual and +3 morale per turn", "focus": "faith"},
 	"nets": {"name": "Fishing Nets", "cost": {"fiber": 5}, "portable": true, "slots": 2, "role": "Fisher", "base": "+2 food by water", "worker": "+3 food each by water", "focus": "food"},
-	"blind": {"name": "Hunting Blind", "cost": {"wood": 5, "fiber": 5}, "portable": true, "slots": 1, "role": "Trapper", "base": "Hunting in camp +15%", "worker": "+3 food per turn", "focus": "food"},
+	"blind": {"name": "Hunting Blind", "cost": {"wood": 5, "fiber": 5}, "portable": true, "slots": 1, "role": "Trapper", "base": "Hunters within 2 hexes of the camp: +15% hunt success", "worker": "+3 food per turn (small game)", "focus": "food"},
 	"baskets": {"name": "Storage Baskets", "cost": {"fiber": 5}, "portable": true, "slots": 1, "role": "Preserver", "base": "Food store +25%", "worker": "Food store +50% instead", "focus": "food"},
 	"grinding": {"name": "Grinding Stones", "cost": {"flint": 3, "wood": 3}, "portable": true, "slots": 1, "role": "Grinder", "base": "+1 food per Wild Wheat or Wild Grain in the camp's land", "worker": "+2 food per turn", "focus": "food"},
 }
@@ -557,12 +557,12 @@ const TECH_LAND_POI := {
 }
 ## The terrain of each hex in the camp's land (every turn): something to learn on every map.
 const TECH_LAND_TERRAIN := {
-	"grassland": {"foraging": 0.1}, "plains": {"foraging": 0.08, "hunting": 0.1}, "forest": {"foraging": 0.08, "fire": 0.1},
-	"hills": {"stone_tools": 0.3}, "mountain": {"stone_tools": 0.3}, "tundra": {"hide_working": 0.3, "fire": 0.15},
+	"grassland": {"foraging": 0.1}, "plains": {"foraging": 0.08, "hunting": 0.2}, "forest": {"foraging": 0.08, "fire": 0.1},
+	"hills": {"stone_tools": 0.3}, "mountain": {"stone_tools": 0.3}, "tundra": {"hide_working": 0.3, "fire": 0.15, "hunting": 0.15},
 	"desert": {"hide_working": 0.3, "stone_tools": 0.1},
 }
 ## Life in camp (every turn the Clan is camped): the fire is kept and stories are told.
-const TECH_CAMP_TURN := {"fire": 1.9, "foraging": 0.2, "rituals": 1.9, "stone_tools": 1.4, "hunting": 0.9, "hide_working": 0.9}
+const TECH_CAMP_TURN := {"fire": 1.9, "foraging": 0.2, "rituals": 1.9, "stone_tools": 1.4, "hunting": 1.4, "hide_working": 0.9}  # hunting raised 7 Dec: the camp no longer hunts its land
 ## Features of the camp's land, counted once per camp (every turn).
 const TECH_LAND_RIVER := {"foraging": 0.6, "irrigation": 2.0, "fishing": 1.0}
 const TECH_LAND_WATER := {"foraging": 0.6, "fishing": 2.0}   # coast or lake next to the land

@@ -23,5 +23,7 @@
 		"sound": "sound/{id}.ogg",
 		"music": "music/{id}.ogg"
 	},
-	"override": {}
+	"override": {
+		"icon:yields/food": "icons/yields/food_plants.png"
+	}
 }

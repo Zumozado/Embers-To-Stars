@@ -22,6 +22,7 @@ A turn-based hex 4X strategy game in **Godot 4.7** (Civilization-like), from a n
 
 ## Testing
 - Parse check: `godot --headless --check-only --script res://scripts/main.gd` (check each chain file separately if errors are hidden).
+- Test scripts live in `tests/` (run with `godot --headless -s res://tests/<name>.gd`; `paleo.gd` pacing, `deplete.gd` land depletion, `calib.gd` site-star calibration, `settle.gd`/`camppick.gd`/`vpick.gd` site picker, `borders.gd` borders, `paleo_ui.gd` screenshots). On a fresh clone run `godot --headless --import` once first.
 - Headless simulations / rule tests as small `SceneTree` scripts (e.g. a test that ends turns with the player as AI and prints when rivals found their villages; rivals should found around turns 50–70).
 - Screenshots: run a test script with a window (or `xvfb-run` on Linux, `--rendering-driver opengl3 --resolution 1600x900`) and save `get_viewport().get_texture().get_image()`. Close event popups by freeing CanvasLayer nodes with layer 20.
 - Back up scripts before big redesigns only if not committed — Git history is the backup now.

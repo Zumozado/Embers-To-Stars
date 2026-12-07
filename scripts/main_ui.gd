@@ -770,13 +770,10 @@ func _draw_land_view(ci: Control) -> void:
 			ci.draw_circle(c + Vector2(15, -14), 5, Color(1.0, 0.85, 0.45, 0.9))
 		# food per turn from the people working this hex
 		var food := 0.0
-		var game_food := 0.0
 		for w in worked:
 			food += w[2]
-			if w[0] == "game":
-				game_food += w[2]
 		if food > 0.0:
-			var icon := Assets.texture("icon", "yields/" + ("food_game" if game_food >= food / 2.0 else "food_plants"))
+			var icon := Assets.texture("icon", "yields/food")
 			var ip := c + Vector2(-12, -4)
 			if icon:
 				ci.draw_texture_rect(icon, Rect2(ip - Vector2(8, 8), Vector2(16, 16)), false)
@@ -849,7 +846,7 @@ func _land_hex_tip(hx: Vector2i) -> String:
 		lines[0] += " · " + GameData.RESOURCES[r].name
 	if tile.poi != "":
 		lines[0] += " · " + GameData.POI[tile.poi].name if GameData.POI.has(tile.poi) else ""
-	lines.append("Game %.1f · plants %.1f left (regrows over time)" % [tile.game, tile.plants])
+	lines.append("Food %d of %d left (regrows over time)%s" % [int(tile.food), int(tile.food_max), "" if _food_heritage(hx) == "agrarian" else " · " + GameData.HERITAGE[_food_heritage(hx)].name + " heritage"])
 	var plan := _land_plan(h, _land_workers(t, h))
 	var worked: Array = plan.get(hx, [])
 	var cap := _hex_slots(hx)
@@ -2027,7 +2024,7 @@ func _help_topics() -> Dictionary:
 	var s := "Movement cost per hex. Crossing a river costs %d extra.\n" % RIVER_CROSSING
 	for k in GameData.TERRAIN:
 		var td: Dictionary = GameData.TERRAIN[k]
-		s += "\n[b]%s[/b]: %s · game %.0f, plants %.0f" % [td.name, ("cost %d" % td.cost) if td.passable else "impassable", td.game, td.plants]
+		s += "\n[b]%s[/b]: %s · food %d" % [td.name, ("cost %d" % td.cost) if td.passable else "impassable", td.food]
 	d["Terrain"] = s
 	s = "Hunting gives food, bone and hide but can wound your band.\n"
 	for k in GameData.ANIMALS:
@@ -2251,7 +2248,7 @@ func _refresh() -> void:
 			if r.is_empty():
 				bs += "   ·   Camped (works next turn)"
 			else:
-				bs += "   ·   Camped: %d hunt, %d gather, %d herd%s" % [r.hunters, r.gatherers, r.herders, ", [color=#f66]%d idle[/color]" % r.unemployed if r.unemployed > 0 else ""]
+				bs += "   ·   Camped: %d gather, %d herd%s" % [r.gatherers, r.herders, ", [color=#f66]%d idle[/color]" % r.unemployed if r.unemployed > 0 else ""]
 		else:
 			bs += "   ·   Movement [b]%d / %d[/b]" % [b.mp, b.max_mp()]
 			if b.packing > 0:
@@ -2586,7 +2583,7 @@ func _update_tile_info() -> void:
 		s = "[b]%s[/b]" % ("Lake" if t.get("lake", false) else ("Ocean (deep water)" if t.get("deep", false) else "Coast (shallow water)"))
 	if td.passable:
 		s += "   (movement cost [b]%d[/b])\n" % td.cost
-		s += "Game: %.1f / %.1f    Plants: %.1f / %.1f\n" % [t.game, t.game_max, t.plants, t.plants_max]
+		s += "Food: %d / %d\n" % [int(t.food), int(t.food_max)]
 	else:
 		s += "   (impassable)\n"
 	var oo := _outpost_owner(hover)

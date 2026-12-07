@@ -282,6 +282,10 @@ func _win_chance(b: Band, kind: String) -> float:
 		bonus += 0.1
 	if _morale_tier(b.tribe) == 4:
 		bonus += 0.1
+	if b.tribe.camp_structures.has("blind"):  # Hunting Blind: hunters near the camp
+		var hb: Band = b.tribe.hearth()
+		if hb != null and hb.camped and Hex.distance(hb.pos, b.pos) <= 2:
+			bonus += BLIND_HUNT
 	return clampf(sb / (sb + sa) * 1.15 + bonus, 0.1, 0.95)
 
 

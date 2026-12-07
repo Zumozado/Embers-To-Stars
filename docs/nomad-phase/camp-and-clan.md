@@ -17,7 +17,9 @@ The tribe's people travel as the **Clan** (the civilian/settler unit). There are
 - **Suggested sites (decided and built 4 Dec, Civ style):** all good camp sites on the visible map are marked (stars, number, strongest yields), every valid hex is tinted by stars, and a panel lists the best with food a turn, room for workers, materials, knowledge, faith, defence, fresh water, distance, pros and cons. The same rating chooses village sites with Found Settlement [F]; details in `overview/settlements.md`.
 - **No camp levels (decided 3 Dec).** Camp → village, nothing in between. The camp screen shows a checklist "Ready to settle" (the 6 technologies, people, turns here).
 - **Land view (built 3 Dec):** the camp screen shows the 7 hexes Civ style — food per turn from the people working each hex, materials, resource, worker places, what it teaches. Workers go hex by hex where the next one gets the most food; the player can **lock hexes** to have them worked first (cleared when the camp moves).
-- **The land runs out (tuned 5 Dec):** each worker takes up to 1 game or plants a turn; a hex regrows 2 % of its maximum game and 4.5 % of its plants a turn (×1.3 by a river, no plants in winter). A good camp of about 10 people runs short after roughly 10–25 turns, 5 people can mostly stay, poor land goes much faster, so the Clan has to move on now and then. Terrain game / plants: grassland 1.5 / 6.5, plains 6 / 1.2, forest 4 / 4, hills 2.5 / 1.5, tundra 4.5 / 0.4, desert 0.8 / 0.5.
+- **One kind of food (decided 7 Dec):** the land holds whole units of food (shown as icons, one per unit): grassland 8, forest 6, plains 5, hills 3, tundra 3, desert 1, rivers +2, food resources +2 to +4. **The camp only gathers; game comes from Hunters** hunting animals on the map. The kind of food only decides the heritage: Bison Range builds Martial, Salmon Run and Shellfish Beds Riverfolk, Horse Pasture Pastoral, the rest Agrarian; Hunters' kills build Martial.
+- **The land runs out:** each worker takes up to 1 food a turn and gets 1.6 for it; a hex regrows 5.5 % of its maximum a turn (×1.3 by a river, spring ×1.2, summer ×1.3, winter ×0.2). A good camp of 5 people can mostly stay; 8–10 people run short after roughly 7–15 turns, so the Clan has to move on now and then.
+- **Hunting Blind** (7 Dec): Hunters within 2 hexes of the camp +15 % hunt success; the Trapper slot gives +3 food (small game) and a little Martial heritage.
 - The **fire pit** is the camp's centre: always there, not built. Its tier 2 (Stone Hearth) needs Fire Mastery.
 - Breaking camp (B) packs the equipment; Travois makes packing faster and stops packed gear slowing the Clan.
 - A camp with 4 or more pieces of equipment takes a turn to pack; none with a Travois.
@@ -34,7 +36,7 @@ The tribe's people travel as the **Clan** (the civilian/settler unit). There are
 | Medicine Pouch | Rituals | +5 healing; Healer, fewer deaths from wounds |
 | Ritual Drum | Rituals | +1 Spiritual; Drummer +Spiritual and morale |
 | Fishing Nets | Foraging | +2 food by a river; Fisher |
-| Hunting Blind | Hunting & Tracking | Hunting in camp +15 %; Trapper |
+| Hunting Blind | Hunting & Tracking | Hunters within 2 hexes of the camp +15 % hunt success; Trapper +3 food |
 | Storage Baskets | Foraging | Food store +25 % |
 | Grinding Stones | Foraging | +1 food per Wild Wheat or Wild Grain in the land; Grinder +2 food |
 

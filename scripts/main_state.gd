@@ -64,9 +64,13 @@ const SUPPLY_ENEMY := 0.05       # -5 % more in another tribe's land (and half h
 
 # Land regrowth per turn, as a share of the hex's maximum (tuned 5 Dec: game is rich but slow to come back,
 # plants poorer but steadier; a good camp of ~10 people runs short after about 15-25 turns).
-const REGEN_GAME := 0.02
-const REGEN_PLANTS := 0.045
+# One kind of food on the land (decided 7 Dec): the camp gathers it; game comes only from Hunters on the map.
+# Whether food counts as hunting, fishing or gathering only matters for heritage (a resource's "herit").
+const REGEN_FOOD := 0.055
 const REGEN_RIVER := 1.3
+const RIVER_FOOD := 2           # river hexes hold this much more food
+const FOOD_MULT := 1.6          # food a worker gets per unit taken from the land
+const BLIND_HUNT := 0.15        # Hunting Blind: hunt success for hunters within 2 hexes of the camp
 const LAND_RADIUS := 2           # a camp's or village's land, for own/enemy land
 # Borders and influence (decided 4 Dec, overview/borders-and-influence.md). Numbers to tune.
 const INFLUENCE_BASE := 2.0      # influence a settlement makes each turn

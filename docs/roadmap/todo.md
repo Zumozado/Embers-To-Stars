@@ -10,6 +10,9 @@ What is left to do, in rough priority order. What has already been built is in `
 5. **Design the village:** yields, buildings (incl. the fixed camp structures moved here), new villages, Public Works, indirect steering of learning before Writing.
 6. **Build the village**, then Overseer, Council of Elders, Writing and the science minister, the other ministers.
 
+## Decided 7 Dec: one kind of food (built)
+- Food is one category on the land; the camp gathers, Hunters bring game; kind of food only matters for heritage. Open: fish and water hexes as a food source for camps (talked about 5 Dec).
+
 ## Decided 4 Dec: borders and influence (not built)
 - **Influence** (one measure, not Fame), **first part built 4 Dec** (territory, border growth, attaching outposts, war weariness, independent tribes joining): borders grow hex by hex until they meet another border; never take others' land or cities; outposts claim at once and can be attached to a settlement; pressure changes politics (less resistance to annexation, war weariness for a people under your pressure that attacks you, relations); no recruiting other peoples' ministers (maybe espionage later). Buying hexes and the owning minister postponed. `overview/borders-and-influence.md`.
 

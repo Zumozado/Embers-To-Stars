@@ -163,7 +163,7 @@ func _event_defs() -> Array:
 					_log("The flood took food and animals.")
 				else:
 					for h in _camp_area(b.pos):
-						tiles[h].plants_max *= 1.2
+						tiles[h].food_max += 1.0
 					t.heritage["agrarian"] += 5.0
 					t.heritage["riverfolk"] += 5.0
 					_log("The waters left rich, fertile soil behind, and your people learned the river's moods.")}]})
@@ -252,8 +252,7 @@ func _event_defs() -> Array:
 					return
 				t.income += 25.0; t.heritage["craft"] += 8.0
 				for h in _camp_area(b.pos):
-					tiles[h].game = 0.0
-					tiles[h].plants = 0.0}]})
+					tiles[h].food = 0.0}]})
 	return defs
 
 
