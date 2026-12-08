@@ -487,7 +487,8 @@ func _refresh_camp_screen() -> void:
 			qrow.add_child(qcol)
 			if qi > 0:
 				var ub := Button.new()
-				ub.text = "▲"
+				ub.text = "Up"
+				ub.custom_minimum_size = Vector2(40, 0)
 				ub.focus_mode = Control.FOCUS_NONE
 				ub.tooltip_text = "Build this earlier."
 				ub.pressed.connect(func(): _move_queue(qi))
